@@ -6,7 +6,9 @@ The logic lives in `scripts/evidence-core.mjs`, which depends only on the ethers
 
 ## Gas on Sepolia
 
-Sepolia currently prices code deposit and new storage several times higher than mainnet and caps a transaction at 16,777,216 gas. The single-contract registry of v0.1.2 estimated at 25.0 M gas to deploy, which is why v0.1.3 splits it into modules. The runner takes every gas limit from a live `eth_estimateGas` plus 20 percent (capped below 2^24) and sets the priority fee to the node's suggestion with a floor of 0.01 gwei. Fund the deployer with 0.1 Sepolia ETH; actor accounts are derived from the deployer key and topped up on demand. The blind first round waits for real time (300 s commit window, 300 s reveal window).
+Sepolia currently prices code deposit and new storage several times higher than mainnet and caps a transaction at 16,777,216 gas. The single-contract registry of v0.1.2 estimated at 25.0 M gas to deploy, which is why v0.1.3 splits it into modules. The runner takes every gas limit from a live `eth_estimateGas` plus 20 percent (capped below 2^24) and sets the priority fee to the node's suggestion with a floor of 0.01 gwei. Fund the deployer with 0.1 Sepolia ETH; actor accounts are derived from the deployer key and topped up on demand. The blind first round waits for real time (300 s commit window, 300 s reveal window). The run of 2026-12-05 used 80.3 M gas in total, 0.00084 ETH in fees at about 0.0105 gwei; the largest single transaction was the StatementModule deployment at 9.3 M gas (`docs/sepolia-evidence.md`).
+
+Public endpoints balance requests over several nodes, and a node one block behind can reject a gas estimate whose preconditions were mined a block earlier. The runner retries such an estimate after the next block (nothing is sent by a rejected estimate) and waits two blocks before the reader checks.
 
 ## Node
 
@@ -49,8 +51,12 @@ node scripts/evidence-run.mjs --network local
 
 `deployments/build/standard-json-input.json` is the exact compiler input (solc 0.8.28, optimizer 200, via-IR, cancun) for all five deployable contracts; `deployments/build/<Contract>.json` holds each artifact. Use them for Sourcify or Etherscan standard-JSON verification.
 
+## Keyless browser runs
+
+The run of 2026-12-05 kept the key out of the browser page: the same core was first run against a local node started with chain id 11155111, fixed fees (max fee 0.05 gwei, priority fee 0.01 gwei) and gas limits well above the live estimates, and every signed transaction was kept; the page then built the same transactions, attached the kept signatures and checked that each recovered the expected sender before sending. Transaction signatures are deterministic, so this works as long as the transactions are identical. A step whose content depends on the live clock (the blind session's deadlines) is re-signed against the chain time before it is sent. `docs/sepolia-evidence.md` describes that run.
+
 ## After the run
 
 1. Commit `deployments/sepolia.json`, `deployments/sepolia.transactions.json` and `docs/sepolia-evidence.md`.
 2. Add the addresses to the README.
-3. Note the evidence in the Magicians thread.
+3. Add the evidence to the revision's existing post in the Magicians thread.

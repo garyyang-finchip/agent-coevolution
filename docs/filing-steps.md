@@ -7,6 +7,7 @@
 | Magicians thread (discussions-to) | https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619 |
 | Fork branch | `garyyang-finchip/ERCs:add-erc-agent-coevolution` |
 | Pull request | https://github.com/ethereum/ERCs/pull/2307 |
+| Sepolia evidence | router `0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF`, `docs/sepolia-evidence.md` |
 
 ## Rebuilding the filing package
 
@@ -22,4 +23,4 @@ Later revisions go to ethereum/ERCs as `Update ERC-8537: ...` pull requests from
 
 ## Sepolia evidence
 
-See `docs/sepolia-runbook.md`.
+Done on 2026-12-05: `docs/sepolia-evidence.md`. To run it again, see `docs/sepolia-runbook.md`.

@@ -8,7 +8,7 @@ Title (as first posted; retitled `ERC-8537: Agent Coevolution` after number assi
 Draft ERC: Agent Coevolution: verifiable records of how agents derive, review and select successive candidate solutions
 ```
 
-Body, as posted (topic 30619):
+Body, as posted (topic 30619), with the edit of 2026-12-05 (test count 49; Sepolia evidence paragraph after the acceptance cases):
 
 ---
 
@@ -43,7 +43,9 @@ No selection logic (the selector may be a human, an authorised agent, an ERC-843
 2. **One result, two purposes.** C is SELECTED for `pilot` and CONDITIONAL for `production`; the host raises the objective to version 2; evidence arrives as an OUTCOME; a new SELECTED for `production` is filed. Both production records remain readable with their own objective versions.
 3. **A set-aside branch produces a new solution.** Session 1 selects A1 and marks B1 NOT_SELECTED. Session 2 (another host) imports B1 with a new FACT, imports A1, and recombines them into D. A client with no role resolves D's two origins down to (session 1, B1, contentHash) and (session 1, A1, contentHash), reads the influences, and sees D's own intake still open.
 
-All three run in the reference tests (45 tests, Solidity 0.8.28, Foundry-compatible) and in the evidence script.
+All three run in the reference tests (49 tests, Solidity 0.8.28, Foundry-compatible) and in the evidence script.
+
+**Sepolia (2026-12-05).** Router `0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF` over four modules, all five contracts verified on Sourcify (exact match). The evidence script replayed the three cases and a blind first round in 100 transactions (blocks 12274967 to 12275178, all successful), and a reader with no role obtained exactly the results the tests pin: SATISFIED for C2, UNSATISFIED (1) for C in both groups, UNDETERMINABLE for D, NOT_APPLICABLE for the S4 objection on D, CONDITIONAL then SELECTED for production under objective versions 1 and 2. Addresses, transactions and reader results: https://github.com/garyyang-finchip/agent-coevolution/blob/main/docs/sepolia-evidence.md
 
 ## Relation to existing proposals
 

@@ -62,9 +62,28 @@ async function ensureFunded(signer) {
   const rc = await tx.wait();
   txlog.push({ label: `top up ${signer.address}`, from: deployer.address, hash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed.toString(), status: rc.status });
 }
+// Public RPC endpoints balance requests over several nodes, and a node one block behind can
+// reject a gas estimate whose preconditions were mined a block earlier. Such a failure sends
+// nothing; reset the signer's nonce counter, wait for the next block and try again.
+async function nextBlock() {
+  const start = await provider.getBlockNumber();
+  while ((await provider.getBlockNumber()) <= start) await new Promise((r) => setTimeout(r, 4000));
+}
 async function send(label, signer, fn) {
   await ensureFunded(signer);
-  const tx = await fn();
+  let tx;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      tx = await fn();
+      break;
+    } catch (e) {
+      const estimateFailure = e && e.code === "CALL_EXCEPTION" && e.action === "estimateGas";
+      if (!estimateFailure || attempt >= 4) throw e;
+      log(`  ${label}: gas estimate rejected (attempt ${attempt}), retrying after the next block`);
+      if (typeof signer.reset === "function") signer.reset();
+      await nextBlock();
+    }
+  }
   const rc = await tx.wait();
   txlog.push({ label, from: await signer.getAddress(), hash: rc.hash, block: rc.blockNumber, gasUsed: rc.gasUsed.toString(), status: rc.status });
   if (rc.status !== 1) throw new Error(`tx failed: ${label} ${rc.hash}`);
@@ -302,6 +321,7 @@ record.sessions.S6 = {
 
 // ---------------------------------------------------------------- cell D reads
 log("\nCell D (never took part) reads the records");
+if (!LOCAL) { await nextBlock(); await nextBlock(); } // let every node behind the endpoint catch up
 const ro = new ethers.Contract(registry.target, artifacts.abi, strangerProvider);
 async function check(label, cid) {
   const [r, open] = await ro.reviewClosureCheck(cid);

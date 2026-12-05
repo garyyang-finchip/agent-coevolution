@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 (2026-12-05)
+
+Repository only; the proposal text, `assets/erc-8537/` and the contracts are unchanged from 0.1.3.
+
+- Sepolia evidence. The router and the four modules are deployed (router `0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF`) and verified on Sourcify with exact matches. The three acceptance cases and a blind first round were replayed in 100 transactions (blocks 12274967 to 12275178, all successful), and every reader result matches the tests. New: `deployments/sepolia.json`, `deployments/sepolia.transactions.json`, `docs/sepolia-evidence.md`; README address table.
+- `scripts/evidence-core.mjs`: a gas estimate rejected by a lagging node behind a load-balanced endpoint is retried after the next block (with the signer's nonce counter reset), and the reader checks wait two blocks. The Sepolia run stopped at transaction 80 for this reason before the fix; how it was completed is in `docs/sepolia-evidence.md`.
+- `docs/sepolia-runbook.md`: observed gas and fees, the retry, and keyless browser runs. `docs/filing-steps.md`: evidence status.
+
 ## 0.1.3 (2026-12-05)
 
 - Reference registry split into a router and four modules (`SessionModule`, `CandidateModule`, `StatementModule`, `ViewModule`) over one shared storage layout (`CoevolutionStorage`), dispatched by delegatecall with immutable module addresses. On Sepolia the single 16 KB contract estimated at 25.0 M gas to deploy, above the 16,777,216 per-transaction cap; the largest unit now has 5.9 KB of runtime bytecode. Interface, behaviour, interface id `0xeab0a16a`, selectors and events are unchanged.

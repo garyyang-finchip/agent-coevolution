@@ -14,7 +14,8 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 - Proposal text: [`ERCS/erc-8537.md`](ERCS/erc-8537.md)
 - Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619)
 - Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
-- Status: Draft, v0.1.3
+- Status: Draft, v0.1.4
+- Sepolia: deployed and exercised, see [Sepolia deployment](#sepolia-deployment)
 
 ## Layout
 
@@ -28,8 +29,8 @@ scripts/evidence-core.mjs             evidence run: deploys and replays the acce
 scripts/evidence-run.mjs              Node wrapper for the evidence run
 tools/vectors.mjs                     regenerates vectors.json from the compiled ABI
 tools/build-artifacts.mjs             writes deployments/build/ (artifacts, client ABI, standard JSON input)
-deployments/                          build artifact, standard JSON input, network records
-docs/                                 Magicians post, PR description, filing steps, runbook, design notes
+deployments/                          build artifacts, standard JSON input, Sepolia records
+docs/                                 Magicians post, PR description, filing steps, runbook, Sepolia evidence, design notes
 examples/case-0-drafting/             the drafting of this proposal, recorded as the first real case
 ```
 
@@ -63,6 +64,18 @@ Two agents draft independently (optionally through the blind first round profile
 ## Evidence run
 
 `scripts/evidence-run.mjs` deploys the registry and replays the three acceptance cases and a blind first round (about 100 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
+
+## Sepolia deployment
+
+| Contract | Address |
+|---|---|
+| AgentCoevolutionRegistry (router) | [`0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF`](https://sepolia.etherscan.io/address/0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF) |
+| SessionModule | [`0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4`](https://sepolia.etherscan.io/address/0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4) |
+| CandidateModule | [`0xB0A2aACd5B51C6881E7ECF6520e337afaf728674`](https://sepolia.etherscan.io/address/0xB0A2aACd5B51C6881E7ECF6520e337afaf728674) |
+| StatementModule | [`0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b`](https://sepolia.etherscan.io/address/0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b) |
+| ViewModule | [`0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910`](https://sepolia.etherscan.io/address/0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910) |
+
+All five are verified on Sourcify (exact match). The evidence run (100 transactions, blocks 12274967 to 12275178, all successful) replayed the three acceptance cases and a blind first round; every reader result matches the tests. Details: [`docs/sepolia-evidence.md`](docs/sepolia-evidence.md); records: [`deployments/sepolia.json`](deployments/sepolia.json), [`deployments/sepolia.transactions.json`](deployments/sepolia.transactions.json).
 
 ## Related proposals
 

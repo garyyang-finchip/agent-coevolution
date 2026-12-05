@@ -1,6 +1,6 @@
 {
   "name": "agent-coevolution",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Agent Coevolution (ERC draft): reference registry, tests, vectors and filing tools",
   "license": "CC0-1.0",
   "private": true,
