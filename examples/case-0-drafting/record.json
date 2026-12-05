@@ -1,0 +1,120 @@
+{
+  "type": "coevolution/case-record/v1",
+  "title": "Case 0: drafting of the Agent Coevolution proposal",
+  "recordedAt": "2026-12-05",
+  "interactionProfile": "two-agent-host-relayed, open start (no commitment registered beforehand)",
+  "onChain": false,
+  "note": "The material is Chinese-language working text held by the host outside this repository. Only its keccak256 hashes (UTF-8, LF line endings) are recorded here. Line ranges refer to the host's combined transcript of 189 lines.",
+  "participants": [
+    { "label": "host", "role": ["HOST", "SELECT", "OBJECTIVE", "RELAY"], "kind": "human" },
+    { "label": "advisor", "role": ["PROPOSE", "REVIEW"], "kind": "human" },
+    { "label": "executor", "role": ["PROPOSE"], "kind": "agent" }
+  ],
+  "objective": {
+    "version": 1,
+    "summary": "A covenant that AI cells follow in collaboration so that cross-exchange of candidates improves group results; to converge to an ERC proposal."
+  },
+  "candidates": [
+    {
+      "id": "A0",
+      "author": "advisor",
+      "derivation": "SEED",
+      "round": 0,
+      "contentHash": "0x323d6a958d82b7d776f159aa4bdda0d77e93f6ca03efb8de2922cf14396f2c86",
+      "lines": "1-64",
+      "chars": 4803,
+      "summary": "Candidate solutions as the unit of evolution; three things must be inheritable (adopted result, valuable set-aside branches, unresolved objections); four questions a hand-over party asks; author-fixed / reviewer-verified / consumer-adopted as three distinct facts; two validation experiments; working title Agent Collaborative Refinement."
+    },
+    {
+      "id": "B0",
+      "author": "executor",
+      "derivation": "SEED",
+      "round": 0,
+      "contentHash": "0x94ed6c4abc2213b5b0e0d4124e4b70b78fa85471973da0f84ad22e34c387ceec",
+      "lines": "73-128",
+      "chars": 2994,
+      "summary": "Thin kernel of local cell rules plus lineage records; fast loop versus slow loop; selection external and attributable, minority preserved; mandatory commit-reveal for round 0; provenance disclosure; prior art ERC-8033, ERC-8004 validation, ERC-5521 / ERC-8034; decision points D1-D6."
+    },
+    {
+      "id": "A1",
+      "author": "advisor",
+      "derivation": "RECOMBINATION",
+      "round": 1,
+      "parents": ["A0", "B0"],
+      "contentHash": "0xe4159be5dd8e9e2868a44190ea592b3a47c7bd004cd914cf6b2f714178f67255",
+      "lines": "132-189",
+      "chars": 4531,
+      "influences": ["S2", "S3"],
+      "summary": "Rulings D1-D6; three top-level objects (session, candidate, statement) with feedback separately citable; three required semantics; the two-agent host-relayed practice as the first reference configuration; theory wording tightened; three acceptance cases; this drafting as case 0."
+    }
+  ],
+  "statements": [
+    {
+      "id": "S1",
+      "kind": "OBJECTIVE",
+      "filer": "host",
+      "summary": "Name fixed before the exchange: Agent Coevolution (with its Chinese rendering), proposed by the host, accepted by the advisor.",
+      "contentHash": "0xafa03cbd242ee712a3e89d9847932ae87d3e6324702cd5be79ce73fe67df5248",
+      "lines": "65-70"
+    },
+    {
+      "id": "S2",
+      "kind": "RELAY",
+      "filer": "host",
+      "subject": "advisor",
+      "relayed": "B0",
+      "summary": "Host relayed the executor's first draft to the advisor after the advisor's own first draft was written, with the instruction to merge what is useful and rule.",
+      "contentHash": "0x1b04eac49e3b08118c47578a5a54651e482b4255f37bbefd2d4f804079af4bd9",
+      "lines": "130"
+    },
+    {
+      "id": "S3",
+      "kind": "FEEDBACK",
+      "severity": "MATERIAL",
+      "filer": "executor",
+      "candidate": "A0",
+      "claim": "Round-0 candidates should be committed before reveal in every session (mandatory blind first round).",
+      "origin": "B0, decision point D5"
+    },
+    {
+      "id": "S4",
+      "kind": "RESPONSE",
+      "filer": "advisor",
+      "target": "S3",
+      "disposition": "PARTIAL",
+      "summary": "Open start allowed in the base kernel (published drafts, imported branches, late joiners); blind first round shipped as a profile whose commitments, deadlines, reveals and forfeitures are strictly verifiable."
+    },
+    {
+      "id": "S5",
+      "kind": "FEEDBACK",
+      "severity": "MATERIAL",
+      "filer": "advisor",
+      "candidate": "B0",
+      "claim": "Crossover plus lineage alone does not justify a separate ERC; ERC-8489 and workflow proposals cover much of it. The differential must be feedback disposition per version and purpose-bound, conditional selection."
+    },
+    {
+      "id": "S6",
+      "kind": "RESPONSE",
+      "filer": "executor",
+      "target": "S5",
+      "disposition": "ADOPTED",
+      "summary": "v0.1 kernel carries RESPONSE, REVIEW per version, intake modes, SELECTION per purpose with CONDITIONAL and withdrawal; reviewClosureCheck is the consumer query."
+    },
+    {
+      "id": "S7",
+      "kind": "SELECTION",
+      "filer": "host",
+      "candidate": "A1",
+      "purpose": "v0.1 implementation",
+      "status": "SELECTED",
+      "objectiveVersion": 1,
+      "criteria": "Advisor's second round adopted as the framework for v0.1; executor builds.",
+      "summary": "The host cleared implementation on the recombined framework."
+    }
+  ],
+  "lessons": [
+    "The one design change the exchange produced is visible as S3 -> S4: a mandatory mechanism in one first draft became an optional, verifiable profile in the merged version.",
+    "Both first drafts independently named the same required property (author-fixed, reviewer-verified, consumer-adopted as three facts), which is weak evidence that it is a property of the problem rather than of either author.",
+    "Because no commitment was registered before the drafts were written, this record cannot show independence; it shows order only through the host's relay. A formal blind round is run by the reference implementation instead."
+  ]
+}

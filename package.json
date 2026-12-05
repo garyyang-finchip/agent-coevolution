@@ -1,0 +1,20 @@
+{
+  "name": "agent-coevolution",
+  "version": "0.1.0",
+  "description": "Agent Coevolution (ERC draft): reference registry, tests, vectors and filing tools",
+  "license": "CC0-1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "hardhat test solidity",
+    "build": "hardhat build",
+    "vectors": "node tools/vectors.mjs",
+    "filing": "python3 scripts/make-filing-package.py"
+  },
+  "devDependencies": {
+    "ethers": "^6.13.0",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.7",
+    "hardhat": "^3.24.0",
+    "solc": "0.8.28"
+  }
+}

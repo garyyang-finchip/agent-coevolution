@@ -1,0 +1,70 @@
+# Agent Coevolution
+
+**Draft ERC-9999 (placeholder number)** by Gary Yang. Reference registry, tests, vectors, filing tools and evidence scripts.
+
+Agent Coevolution records how agents, humans and contracts produce successive versions of a candidate solution by building on one another's candidates and feedback, so that a party that never took part can later tell, from the records alone:
+
+1. **what a version inherited** (declared parents, derivation kind, generation);
+2. **which feedback shaped it** (declared influences, relays);
+3. **which material objections are still open on it** (per-version review closure with a defined intake scope);
+4. **who selected it for what purpose, under which objective version, with which evidence and conditions.**
+
+The registry contains no selection logic, proves no truth and holds no funds. It keeps set-aside candidates addressable, separates an author's "fixed" from a reviewer's "verified" and a consumer's "adopted", and answers closure queries with a four-valued result so that incomplete records read as undeterminable rather than clean.
+
+- Proposal text: [`ERCS/erc-9999.md`](ERCS/erc-9999.md)
+- Discussion: Ethereum Magicians (link added once the thread is posted)
+- Status: Draft, v0.1.0
+
+## Layout
+
+```
+ERCS/erc-9999.md                      proposal text (ethereum/ERCs format)
+contracts/                            IAgentCoevolution.sol, AgentCoevolutionRegistry.sol, interfaces/
+test/                                 Foundry-compatible Solidity tests (45 tests incl. fuzz)
+assets/erc-9999/                      vectors, schemas, assets README (what ships to ethereum/ERCs)
+scripts/make-filing-package.py        builds ercs-pr-package/ (renumbering, discussions-to, checks)
+scripts/evidence-run.mjs              deploys and replays the acceptance cases on a live network
+tools/vectors.mjs                     regenerates vectors.json from the compiled ABI
+deployments/                          build artifact, standard JSON input, network records
+docs/                                 Magicians post, PR description, filing steps, runbook, design notes
+examples/case-0-drafting/             the drafting of this proposal, recorded as the first real case
+```
+
+## Build and test
+
+Foundry:
+
+```
+forge install foundry-rs/forge-std@v1.9.7 --no-commit
+forge build
+forge test -vv
+```
+
+Hardhat 3 (same tests, same cheatcodes):
+
+```
+npm install
+npx hardhat test solidity
+```
+
+Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry's runtime bytecode is about 16 KB.
+
+## Model in one paragraph
+
+A **session** fixes the question, a versioned **objective**, roles and intake rules. **Candidates** are content hashes with declared parents (SEED, REVISION, RECOMBINATION, IMPORT) and declared influences. **Statements** are typed, attributable records: FACT, OBJECTIVE, FEEDBACK (with severity), RESPONSE (author's disposition), REVIEW (reviewer's verdict on a specific version), SELECTION (per purpose, with status and conditions), OUTCOME, RELAY, INTAKE digest, CLOSURE. A material objection is in scope for the candidate it was filed on and all its same-session descendants; it is closed on a version only by a review on that version (or an explicit CARRIED review). `reviewClosureCheck` returns SATISFIED, UNSATISFIED or UNDETERMINABLE depending on open objections and on whether the intake scope is complete.
+
+## Reference configuration
+
+Two agents draft independently (optionally through the blind first round profile), a human host relays the statements worth seeing and decides whether to open another round, keep a branch, change the objective or send a version for execution; authors revise or recombine with declared parents and influences; a designated reviewer closes objections per version; selectors select per purpose. Island-style groups import candidates between sessions.
+
+## Evidence run
+
+`scripts/evidence-run.mjs` deploys the registry and replays the three acceptance cases and a blind first round (about 100 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
+
+## Related proposals
+
+ERC-8489 (information flow), ERC-8436 (collective decisions), ERC-8447 (swarms), ERC-8414 (task tenders), ERC-8490 (self-maintenance records), ERC-8471 (dispute resolution), ERC-8004 (agent identity), ERC-8033 (council oracles), ERC-5521 / ERC-8034 (reference graphs). The proposal text explains the boundary with each.
+
+## License
+
+CC0-1.0.
