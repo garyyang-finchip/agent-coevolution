@@ -13,7 +13,8 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 
 - Proposal text: [`ERCS/erc-9999.md`](ERCS/erc-9999.md)
 - Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/draft-erc-agent-coevolution-verifiable-records-of-how-agents-derive-review-and-select-successive-candidate-solutions/30619)
-- Status: Draft, v0.1.0
+- Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
+- Status: Draft, v0.1.1
 
 ## Layout
 
@@ -47,7 +48,7 @@ npm install
 npx hardhat test solidity
 ```
 
-Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry's runtime bytecode is about 16 KB.
+Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry's runtime bytecode is about 16 KB. Requires ERC-165 only; all timepoints are block timestamps.
 
 ## Model in one paragraph
 

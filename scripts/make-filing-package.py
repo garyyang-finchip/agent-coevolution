@@ -34,7 +34,6 @@ PACKAGE_MAP = [
     ("contracts/IAgentCoevolution.sol", "contracts/IAgentCoevolution.sol"),
     ("contracts/AgentCoevolutionRegistry.sol", "contracts/AgentCoevolutionRegistry.sol"),
     ("contracts/interfaces/IERC165.sol", "contracts/interfaces/IERC165.sol"),
-    ("contracts/interfaces/IERC6372.sol", "contracts/interfaces/IERC6372.sol"),
     ("test/Base.t.sol", "test/Base.t.sol"),
     ("test/Registry.t.sol", "test/Registry.t.sol"),
     ("test/AcceptanceCases.t.sol", "test/AcceptanceCases.t.sol"),

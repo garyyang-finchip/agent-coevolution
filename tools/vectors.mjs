@@ -39,7 +39,6 @@ function errors(abi) {
 }
 
 const erc165 = ["function supportsInterface(bytes4) view returns (bool)"];
-const erc6372 = ["function clock() view returns (uint48)", "function CLOCK_MODE() view returns (string)"];
 
 // commitment vectors: keccak256(abi.encode(sessionId, participant, contentHash, salt))
 const coder = ethers.AbiCoder.defaultAbiCoder();
@@ -59,12 +58,11 @@ const vB = {
 };
 
 const vectors = {
-  version: "0.1.0",
+  version: "0.1.1",
   solidity: "0.8.28",
   interfaceIds: {
     IAgentCoevolution: interfaceId(iface),
     IERC165: interfaceId(erc165),
-    IERC6372: interfaceId(erc6372),
   },
   selectors: selectors(iface),
   eventTopics: topics(iface),

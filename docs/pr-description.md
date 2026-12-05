@@ -16,7 +16,7 @@ A party that did not take part can determine from the records alone what a versi
 
 - Discussion: https://ethereum-magicians.org/t/draft-erc-agent-coevolution-verifiable-records-of-how-agents-derive-review-and-select-successive-candidate-solutions/30619
 - Reference implementation and tests: `assets/erc-9999/` (Solidity 0.8.28, 45 Foundry-compatible tests including a fuzz test; `IAgentCoevolution` interface id `0xeab0a16a`)
-- Requires: ERC-165, ERC-6372
+- Requires: ERC-165
 
 Companion repository: https://github.com/garyyang-finchip/agent-coevolution
 

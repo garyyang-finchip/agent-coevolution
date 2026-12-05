@@ -8,7 +8,7 @@
 ## Requirements
 
 - Node 22 and the repository's `npm install` (ethers v6).
-- A funded deployer key. The run is about 100 transactions and about 16.4 M gas in total (registry deployment 3.54 M); at 2 gwei that is about 0.033 ETH, so fund at least 0.1 Sepolia ETH to leave room for gas-price spikes. Actor accounts are derived from the deployer key and topped up by the deployer on demand.
+- A funded deployer key. The run is about 100 transactions and about 16.4 M gas in total (registry deployment 3.49 M); at 2 gwei that is about 0.033 ETH, so fund at least 0.1 Sepolia ETH to leave room for gas-price spikes. Actor accounts are derived from the deployer key and topped up by the deployer on demand.
 - An RPC endpoint.
 
 ## Run

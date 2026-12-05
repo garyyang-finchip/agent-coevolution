@@ -37,6 +37,8 @@ Public experiments on unguided multi-agent debate are mixed: weaker participants
 
 **Provenance declared, never scored.** Same-model participants are not marked as a lower-quality exchange: context differs, and different models may repeat one source.
 
+**Block timestamps, no clock standard.** Every timepoint is `block.timestamp` as `uint48`, defined in the proposal itself. The kernel takes no dependency on a clock-interface standard: a required proposal that has not reached Final caps the status this proposal can reach, and a pluggable clock adds an interface without adding interoperability for sessions that run on wall-clock deadlines.
+
 **Generation versus round.** Independent counters; late joiners can seed in later rounds; one round can produce several descendants.
 
 **Bounded traversal.** Lineage queries walk at most 128 nodes and return UNDETERMINABLE beyond that, so consumer contracts cannot be griefed by deep lineages.

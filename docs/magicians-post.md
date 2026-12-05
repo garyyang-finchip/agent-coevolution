@@ -8,14 +8,14 @@ Title:
 Draft ERC: Agent Coevolution: verifiable records of how agents derive, review and select successive candidate solutions
 ```
 
-Body (replace the two placeholders before posting):
+Body, as posted (topic 30619):
 
 ---
 
 **Agent Coevolution** defines a registry model for the part of multi-agent work that existing agent standards leave unrecorded: how a version of a solution came to be, what was objected to on the way, how each objection was dealt with on *that* version, and whether the party that adopted it had the authority and the evidence to do so.
 
 Repository: https://github.com/garyyang-finchip/agent-coevolution
-PR: (to be added after filing)
+PR: https://github.com/ethereum/ERCs/pull/2307
 
 ## What it adds
 
@@ -61,6 +61,6 @@ All three run in the reference tests (45 tests, Solidity 0.8.28, Foundry-compati
 3. The traversal bound (128 nodes) in lineage queries, and whether `reviewClosureCheck` should take an explicit depth parameter.
 4. Whether a signed, off-chain statement profile (EIP-712 / ERC-1271) is wanted in a later revision for sessions that file in batches.
 
-Requires: ERC-165, ERC-6372. License: CC0.
+Requires: ERC-165. License: CC0.
 
 ---
