@@ -1,0 +1,9 @@
+node_modules/
+lib/
+artifacts/
+cache/
+out/
+ercs-pr-package/
+deployments/local.json
+deployments/local.transactions.json
+*.env
