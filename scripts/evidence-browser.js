@@ -10,7 +10,8 @@ const RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
 const DEPLOYER_KEY = "<0x...>";
 const SHA256 = {
   // "scripts/evidence-core.mjs": "<hex>",
-  // "deployments/build/client-abi.json": "<hex>", ...
+  // "deployments/build/client-abi.json": "<hex>",
+  // "examples/case-4-failure-to-new-element/material-template.json": "<hex>", ...
 };
 
 const BASE = `https://raw.githubusercontent.com/garyyang-finchip/agent-coevolution/${COMMIT}/`;
@@ -28,12 +29,14 @@ const artifacts = { abi: JSON.parse(await fetchChecked("deployments/build/client
 for (const n of ["SessionModule", "CandidateModule", "StatementModule", "ViewModule", "AgentCoevolutionRegistry"]) {
   artifacts[n] = JSON.parse(await fetchChecked(`deployments/build/${n}.json`));
 }
+const case4Template = JSON.parse(await fetchChecked("examples/case-4-failure-to-new-element/material-template.json"));
 core
   .runEvidence({
     ethers,
     provider: new ethers.JsonRpcProvider(RPC_URL),
     deployerKey: DEPLOYER_KEY,
     artifacts,
+    case4Template,
     network: "sepolia",
     log: (...a) => window.coevolution.log.push(a.join(" ")),
   })

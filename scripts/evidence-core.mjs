@@ -1,22 +1,27 @@
 // Agent Coevolution: reference evidence run, environment-independent core.
 //
-// Deploys the reference registry (four modules and the router) and replays the three
+// Deploys the reference registry (four modules and the router) and replays the four
 // acceptance cases plus a blind first round, then reads the records back as a party with
 // no role. Runs unchanged in Node (scripts/evidence-run.mjs) and in a browser page; it
 // uses only the ethers object it is given and returns the records instead of writing them.
 //
-// runEvidence({ ethers, provider, deployerKey, artifacts, network, local, faucetKey,
-//               registry, actorFund, actorMin, log }) -> { record, transactions }
+// runEvidence({ ethers, provider, deployerKey, artifacts, case4Template, network, local,
+//               faucetKey, registry, actorFund, actorMin, log }) -> { record, transactions }
 //
 //   artifacts: { abi, SessionModule, CandidateModule, StatementModule, ViewModule,
 //                AgentCoevolutionRegistry } with { abi, bytecode } per contract and `abi`
 //                the client ABI (interface, router functions and errors).
+//   case4Template: examples/case-4-failure-to-new-element/material-template.json. Case 4
+//                runs on published material: every envelope is filled with the run's
+//                addresses and identifiers, hashed as keccak256 of its RFC 8785 (JCS)
+//                serialization, and returned in record.case4.material.
 //
 // Fees: max priority fee is the node's suggestion with a floor of 0.01 gwei; gas limits
 // are live estimates plus 20 percent, capped below 2^24 per transaction.
 
 export async function runEvidence(opts) {
 const { ethers, provider, deployerKey, artifacts } = opts;
+if (!opts.case4Template || !opts.case4Template.envelopes) throw new Error("case4Template is required");
 const network = opts.network || "sepolia";
 const LOCAL = !!opts.local;
 const log = opts.log || ((...a) => console.log(...a));
@@ -216,6 +221,27 @@ async function stmt(label, w, fn) {
 }
 const P = (sid, cid) => ({ sessionId: sid, candidateId: cid, contentHash: B32 });
 
+// RFC 8785 canonical JSON for the material used here (strings, integers, arrays, objects).
+function jcs(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(jcs).join(",") + "]";
+  return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + jcs(v[k])).join(",") + "}";
+}
+const materialHash = (v) => ethers.keccak256(ethers.toUtf8Bytes(jcs(v)));
+// Replaces {name} placeholders: a string that is exactly one placeholder for a number becomes
+// that number; other placeholders are replaced inside the string.
+function fill(v, map) {
+  if (typeof v === "string") {
+    const whole = v.match(/^\{(\w+)\}$/);
+    if (whole && typeof map[whole[1]] === "number") return map[whole[1]];
+    return v.replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k]) : m));
+  }
+  if (Array.isArray(v)) return v.map((x) => fill(x, map));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x, map)]));
+  return v;
+}
+const bytes32Of = (n) => ethers.zeroPadValue(ethers.toBeHex(n), 32);
+
 // ---------------------------------------------------------------- case 1
 async function groupUpToObjection(label, sid) {
   const a0 = await submit(`${label}: A0 seed`, actors.agentA, sid, `${label} A0 node manual`, "", D.SEED, [], []);
@@ -295,24 +321,65 @@ const d5 = await submit("S5: D recombination", actors.agentE, s5, "S5 D", "metho
 record.sessions.S4 = { sessionId: s4.toString(), a0: a0.toString(), b0: b0.toString(), a1: a1.toString(), b1: b1.toString(), objectionOnB1: fbB1.toString(), selectA1: selA1.toString(), setAsideB1: setAsideB1.toString() };
 record.sessions.S5 = { sessionId: s5.toString(), host: host2.address, fact: fact5.toString(), importB1: bImp.toString(), importA1: aImp.toString(), d: d5.toString() };
 
+// ---------------------------------------------------------------- case 4
+log("\nCase 4: an execution failure prompts a new element, retested");
+const T = opts.case4Template.envelopes;
+const map4 = { host: host.address, agentA: actors.agentA.address, agentB: actors.agentB.address, reviewer: actors.reviewer.address };
+const m4 = {};
+const put = (name) => { m4[name] = fill(T[name], map4); return materialHash(m4[name]); };
+const s6rc = await send("S6: openSession", host, () => as(host).openSession(config({ charterHash: put("charter"), objectiveHash: put("objective") })));
+const s6 = eventArg(s6rc, iface, "SessionOpened", "sessionId");
+await send("S6: grant agentA PROPOSE", host, () => as(host).grantRoles(s6, actors.agentA.address, ROLE.PROPOSE));
+await send("S6: grant agentB PROPOSE", host, () => as(host).grantRoles(s6, actors.agentB.address, ROLE.PROPOSE));
+await send("S6: grant reviewer REVIEW|SELECT", host, () => as(host).grantRoles(s6, actors.reviewer.address, ROLE.REVIEW | ROLE.SELECT));
+const sub4 = async (label, w, content, note, derivation, parents, influences) => {
+  const rc = await send(label, w, () => as(w).submitCandidate(s6, content, note, derivation, parents, influences));
+  return eventArg(rc, iface, "CandidateSubmitted", "candidateId");
+};
+const a04 = await sub4("S6: A0 seed (recovery procedure)", actors.agentA, put("a0"), B32, D.SEED, [], []);
+const b04 = await sub4("S6: B0 seed (per-step checklist)", actors.agentB, put("b0"), B32, D.SEED, [], []);
+await send("S6: advanceRound", host, () => as(host).advanceRound(s6));
+map4.A0 = `${s6}:${a04}`;
+map4.B0 = `${s6}:${b04}`;
+const c4 = await sub4("S6: C recombination (generation 1)", actors.agentA, put("c"), put("noteC"), D.RECOMBINATION, [P(s6, a04), P(s6, b04)], []);
+map4.C = `${s6}:${c4}`;
+const selC4 = await stmt("S6: select C for a pilot run", actors.reviewer, () => as(actors.reviewer).select(s6, c4, PURPOSE.pilot, SEL.SELECTED, put("selectionC"), B32, B32));
+const fail4 = await stmt("S6: outcome FAILURE on C (pilot run)", actors.agentE, () => as(actors.agentE).reportOutcome(s6, c4, selC4, OUT.FAILURE, put("outcomeC"), B32));
+const wd4 = await stmt("S6: withdraw C's pilot selection", actors.reviewer, () => as(actors.reviewer).withdrawSelection(s6, selC4, bytes32Of(fail4)));
+const relay4 = await stmt("S6: host relays the failure to agentA", host, () => as(host).relay(s6, fail4, c4, actors.agentA.address, B32));
+const sug4 = await stmt("S6: host proposes a new element (suggestion)", host, () => as(host).fileFeedback(s6, c4, SEV.SUGGESTION, put("suggestion"), B32));
+const resp4 = await stmt("S6: agentA responds ADOPTED", actors.agentA, () => as(actors.agentA).respond(s6, sug4, RESP.ADOPTED, B32, B32));
+map4.failure = Number(fail4);
+map4.suggestion = Number(sug4);
+const d4 = await sub4("S6: D revision with the new element (gen 2)", actors.agentA, put("d"), put("noteD"), D.REVISION, [P(s6, c4)], [fail4, sug4]);
+const ok4 = await stmt("S6: outcome SUCCESS on D (same test)", actors.agentE, () => as(actors.agentE).reportOutcome(s6, d4, 0, OUT.SUCCESS, put("outcomeD"), B32));
+const selD4 = await stmt("S6: select D for the pilot", actors.reviewer, () => as(actors.reviewer).select(s6, d4, PURPOSE.pilot, SEL.SELECTED, put("selectionD"), bytes32Of(ok4), B32));
+await send("S6: closeSession CONVERGED", host, () => as(host).closeSession(s6, STATE.CONVERGED, id("D adopted for the pilot")));
+record.sessions.S6 = {
+  sessionId: s6.toString(), a0: a04.toString(), b0: b04.toString(), c: c4.toString(), selectionC: selC4.toString(), failure: fail4.toString(),
+  withdrawal: wd4.toString(), relay: relay4.toString(), suggestion: sug4.toString(), response: resp4.toString(), d: d4.toString(),
+  success: ok4.toString(), selectionD: selD4.toString(),
+};
+record.case4 = { kind: "protocol sample (material written in advance and replayed)", hashing: "keccak256-jcs", hashes: Object.fromEntries(Object.entries(m4).map(([k, v]) => [k, materialHash(v)])), material: m4 };
+
 // ---------------------------------------------------------------- blind first round
 log("\nBlind first round profile");
 const now = (await provider.getBlock("latest")).timestamp;
-const commitDeadline = now + (LOCAL ? 120 : 300);
-const revealDeadline = commitDeadline + (LOCAL ? 120 : 300);
-const s6 = await openSession("S6", config({ blindFirstRound: true, commitDeadline, revealDeadline }));
-const seedA = { content: id("S6 A0 blind draft"), salt: ethers.hexlify(ethers.randomBytes(32)) };
-const seedB = { content: id("S6 B0 blind draft"), salt: ethers.hexlify(ethers.randomBytes(32)) };
+const commitDeadline = now + (LOCAL ? 120 : 600);
+const revealDeadline = commitDeadline + (LOCAL ? 120 : 600);
+const s7 = await openSession("S7", config({ blindFirstRound: true, commitDeadline, revealDeadline }));
+const seedA = { content: id("S7 A0 blind draft"), salt: ethers.hexlify(ethers.randomBytes(32)) };
+const seedB = { content: id("S7 B0 blind draft"), salt: ethers.hexlify(ethers.randomBytes(32)) };
 const coder = ethers.AbiCoder.defaultAbiCoder();
-const commit = (w, s) => ethers.keccak256(coder.encode(["uint256", "address", "bytes32", "bytes32"], [s6, w.address, s.content, s.salt]));
-await send("S6: agentA commitSeed", actors.agentA, () => as(actors.agentA).commitSeed(s6, commit(actors.agentA, seedA)));
-await send("S6: agentB commitSeed", actors.agentB, () => as(actors.agentB).commitSeed(s6, commit(actors.agentB, seedB)));
+const commit = (w, s) => ethers.keccak256(coder.encode(["uint256", "address", "bytes32", "bytes32"], [s7, w.address, s.content, s.salt]));
+await send("S7: agentA commitSeed", actors.agentA, () => as(actors.agentA).commitSeed(s7, commit(actors.agentA, seedA)));
+await send("S7: agentB commitSeed", actors.agentB, () => as(actors.agentB).commitSeed(s7, commit(actors.agentB, seedB)));
 await warpTo(commitDeadline);
-const a6rc = await send("S6: agentA revealSeed", actors.agentA, () => as(actors.agentA).revealSeed(s6, seedA.content, seedA.salt, B32));
-const b6rc = await send("S6: agentB revealSeed", actors.agentB, () => as(actors.agentB).revealSeed(s6, seedB.content, seedB.salt, B32));
-await send("S6: advanceRound (all revealed)", host, () => as(host).advanceRound(s6));
-record.sessions.S6 = {
-  sessionId: s6.toString(), commitDeadline, revealDeadline,
+const a6rc = await send("S7: agentA revealSeed", actors.agentA, () => as(actors.agentA).revealSeed(s7, seedA.content, seedA.salt, B32));
+const b6rc = await send("S7: agentB revealSeed", actors.agentB, () => as(actors.agentB).revealSeed(s7, seedB.content, seedB.salt, B32));
+await send("S7: advanceRound (all revealed)", host, () => as(host).advanceRound(s7));
+record.sessions.S7 = {
+  sessionId: s7.toString(), commitDeadline, revealDeadline,
   a0: eventArg(a6rc, iface, "CandidateSubmitted", "candidateId").toString(),
   b0: eventArg(b6rc, iface, "CandidateSubmitted", "candidateId").toString(),
   commitments: { agentA: commit(actors.agentA, seedA), agentB: commit(actors.agentB, seedB) },
@@ -349,7 +416,29 @@ for (const sid of await ro.selectionsFor(s3, PURPOSE.production)) {
   const st = await ro.statementOf(sid);
   record.checks.case2_production.push({ selectionId: sid.toString(), status: ["", "SELECTED", "CONDITIONAL", "DEFERRED", "NOT_SELECTED", "WITHDRAWN"][Number(st.code)], objectiveVersion: st.objectiveVersion.toString(), conditionsHash: st.auxHash });
 }
-record.checks.blind_round = (await ro.sessionOf(s6)).round.toString();
+const ref = (p) => ({ sessionId: p.sessionId.toString(), candidateId: p.candidateId.toString(), contentHash: p.contentHash });
+const KIND = ["NONE", "FACT", "OBJECTIVE", "FEEDBACK", "RESPONSE", "REVIEW", "SELECTION", "OUTCOME", "RELAY", "INTAKE", "CLOSURE"];
+const brief = (st) => ({ kind: KIND[Number(st.kind)], code: Number(st.code), filer: st.filer, subject: st.subject, candidateId: st.candidateId.toString(), targetStatementId: st.targetStatementId.toString(), claimHash: st.claimHash, objectiveVersion: st.objectiveVersion.toString() });
+const cand = async (cid) => { const c = await ro.candidateOf(cid); return { derivation: ["SEED", "REVISION", "RECOMBINATION", "IMPORT"][Number(c.derivation)], generation: c.generation.toString(), contentHash: c.contentHash, noteHash: c.noteHash, author: c.author }; };
+record.checks.case4_C = { ...(await cand(c4)), parents: (await ro.parentsOf(c4)).map(ref) };
+record.checks.case4_D = { ...(await cand(d4)), parents: (await ro.parentsOf(d4)).map(ref), influences: (await ro.influencesOf(d4)).map(String) };
+record.checks.case4_D_influences = [];
+for (const sid of await ro.influencesOf(d4)) record.checks.case4_D_influences.push({ statementId: sid.toString(), ...brief(await ro.statementOf(sid)) });
+record.checks.case4_relay = brief(await ro.statementOf(relay4));
+record.checks.case4_success = brief(await ro.statementOf(ok4));
+record.checks.case4_pilot = [];
+for (const sid of await ro.selectionsFor(s6, PURPOSE.pilot)) {
+  const st = await ro.statementOf(sid);
+  record.checks.case4_pilot.push({ selectionId: sid.toString(), candidateId: st.candidateId.toString(), status: ["", "SELECTED", "CONDITIONAL", "DEFERRED", "NOT_SELECTED", "WITHDRAWN"][Number(st.code)] });
+}
+record.checks.case4_material = {
+  noteD_matches: record.checks.case4_D.noteHash === record.case4.hashes.noteD,
+  dContent_matches: record.checks.case4_D.contentHash === record.case4.hashes.d,
+  newParts: m4.noteD.parts.filter((x) => x.from === "new").map((x) => ({ what: x.what, origin: x.origin, promptedBy: x.promptedBy })),
+};
+log(`  case 4 D: ${record.checks.case4_D.derivation} of ${JSON.stringify(record.checks.case4_D.parents.map((x) => x.candidateId))}, generation ${record.checks.case4_D.generation}, influences ${JSON.stringify(record.checks.case4_D.influences)}`);
+log(`  case 4 pilot selections: ${JSON.stringify(record.checks.case4_pilot)}; note matches material: ${record.checks.case4_material.noteD_matches}`);
+record.checks.blind_round = (await ro.sessionOf(s7)).round.toString();
 log(`  case 2 production selections: ${JSON.stringify(record.checks.case2_production)}`);
 log(`  case 3 D parents: ${JSON.stringify(record.checks.case3_D_parents)}`);
 

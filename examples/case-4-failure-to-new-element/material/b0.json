@@ -1,0 +1,6 @@
+{
+  "type": "coevolution/candidate/v1",
+  "title": "B0: setup manual with a per-step acceptance checklist",
+  "mediaType": "text/markdown",
+  "body": "# Node setup (B0)\n\nSteps 1-8 as listed, run in order.\n\n## Checklist\n\nAfter each step, the operator ticks the step's box in the progress report. The setup is complete when all eight boxes are ticked.\n"
+}

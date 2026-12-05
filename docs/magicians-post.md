@@ -66,3 +66,21 @@ All three run in the reference tests (49 tests, Solidity 0.8.28, Foundry-compati
 Requires: ERC-165. License: CC0.
 
 ---
+
+# Revision 0.2.0 (reply in topic 30619)
+
+Posted as a reply; the Sepolia evidence for this revision is added to this same post by editing it.
+
+---
+
+**Revision 0.2.0**
+
+In the PR (ethereum/ERCs#2307) and the repository:
+
+1. **Design origin in the Motivation.** The model draws on evolutionary search (selection, crossover, mutation) and on the neural-network picture of feedback between units, applied to the group rather than to one model. Selection is external and attributable (SELECTION, and the host's RELAY of what deserves another look); crossover is RECOMBINATION; mutation is an element that no declared parent supplied, which a host or an agent can originate; feedback from peers, reviewers and execution travels along specific paths and steers both the next candidate and the next round. The process works with fixed model weights; nothing is trained.
+2. **Mutation without a new derivation kind.** A derivation kind describes the parents; mutation describes where an element of the child came from, and one recombination can inherit from two parents and add something new at once. Derivation notes therefore mark each part as inherited from a named parent or as `new`, with its originator and the statements that prompted it, and the candidate cites those statements in `influences`.
+3. **Distinct parents.** No two parent references may name the same candidate, or the same external content hash; `AC_InvalidParent(index)` at the later duplicate. Interface and interface id `0xeab0a16a` unchanged.
+4. **Case 4: an execution failure prompts a new element.** C, a recombination of A0 and B0, is selected for a pilot and fails; the selection is withdrawn; the host relays the failure to the author and proposes an element neither parent contains; D revises C, cites the failure and the suggestion, marks the element as new, and passes the same test under the same objective version; D is selected. A reader with no role recovers the path from `parentsOf`, `influencesOf` and the derivation note; the case's material is published in the repository with a path reader.
+5. Case 0 corrected (the advisor is an agent). 51 tests. The vectors add a material hash (keccak256 of the JCS serialization of a derivation note).
+
+---

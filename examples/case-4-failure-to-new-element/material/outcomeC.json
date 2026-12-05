@@ -1,0 +1,5 @@
+{
+  "type": "coevolution/outcome/v1",
+  "summary": "FAILURE. The screen showed step 7 as done and the operator ticked it; the power was cut while the node configuration was still being written. After the restart the manual resumed at step 8 and the progress report showed all eight steps as finished, but the configuration written by step 7 was missing.",
+  "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+}

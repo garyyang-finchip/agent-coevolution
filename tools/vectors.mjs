@@ -1,6 +1,7 @@
 // Generates assets/erc-8537/vectors/vectors.json from the compiled artifacts:
 // ERC-165 interface ids, function selectors, event topics, error selectors,
-// commitment vectors for the blind first round profile, and role/code tables.
+// commitment vectors for the blind first round profile, role/code tables, and a
+// material hash (keccak256 of the RFC 8785 serialization of a derivation note).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,8 +58,24 @@ const vB = {
   salt: "0x" + "00".repeat(31) + "01",
 };
 
+// material hash: keccak256 of the RFC 8785 (JCS) serialization of an envelope
+function jcs(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(jcs).join(",") + "]";
+  return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + jcs(v[k])).join(",") + "}";
+}
+const note = {
+  type: "coevolution/derivation-note/v1",
+  parts: [
+    { from: "1:3", what: "recovery path" },
+    { from: "1:4", what: "per-step progress report" },
+    { from: "new", what: "verified completion receipts", origin: "host", promptedBy: [7, 9] },
+  ],
+  answers: [7, 9],
+};
+
 const vectors = {
-  version: "0.1.3",
+  version: "0.2.0",
   solidity: "0.8.28",
   interfaceIds: {
     IAgentCoevolution: interfaceId(iface),
@@ -92,6 +109,9 @@ const vectors = {
     { ...vB, commitment: commitment(vB.sessionId, vB.participant, vB.contentHash, vB.salt) },
   ],
   purposes: { pilot: ethers.id("pilot"), production: ethers.id("production") },
+  materialHashes: [
+    { scheme: "keccak256-jcs", envelope: note, canonical: jcs(note), hash: ethers.keccak256(ethers.toUtf8Bytes(jcs(note))) },
+  ],
 };
 
 const out = join(root, "assets", "erc-8537", "vectors", "vectors.json");

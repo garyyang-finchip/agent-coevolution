@@ -1,0 +1,6 @@
+{
+  "type": "coevolution/candidate/v1",
+  "title": "D: C plus verified completion receipts",
+  "mediaType": "text/markdown",
+  "body": "# Node setup (D)\n\nSteps 1-8 as listed, run in order.\n\n## Completion receipts\n\nAfter each step, run the check listed for that step. Only when the check passes, write a receipt: step number, digest of the step's output, time.\n\n## Progress report\n\nThe report shows a step as finished only if it has a receipt.\n\n## Recovery\n\nAfter any interruption, restart the machine and resume from the first step without a receipt.\n"
+}

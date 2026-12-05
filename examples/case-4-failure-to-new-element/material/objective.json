@@ -1,0 +1,9 @@
+{
+  "type": "coevolution/objective/v1",
+  "goal": "A node setup manual that a first-time operator completes unaided.",
+  "constraints": [
+    "Eight setup steps, run in order.",
+    "The manual includes the operator's progress report."
+  ],
+  "evaluationBasis": "On a fresh machine, cut the power at the end of step 7, while the step writes the node configuration, and resume with the manual. The run passes if the operator completes the setup and the progress report never shows a step as finished whose effect is missing."
+}

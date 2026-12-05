@@ -1,0 +1,6 @@
+{
+  "type": "coevolution/candidate/v1",
+  "title": "A0: setup manual with a recovery procedure",
+  "mediaType": "text/markdown",
+  "body": "# Node setup (A0)\n\nSteps 1-8 as listed, run in order.\n\n## Recovery\n\nAfter any interruption, restart the machine, find the last step marked in progress in the progress report, and run that step again from its beginning.\n"
+}

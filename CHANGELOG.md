@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-05)
+
+Revision of the proposal after review of how the text carries its design origin.
+
+- Proposal text, Motivation: the design origin is stated in full. The model draws on evolutionary search (selection, crossover, mutation) and on the neural-network picture of feedback between units, applied to a group rather than to one model; mutation is an element that no declared parent supplied, which a host or an agent can originate; feedback travels along specific paths and steers both the next candidate and the next round; the process works with fixed model weights.
+- Proposal text, Specification: parent references must be distinct (no two in-registry parents with the same candidate id, no two external parents with the same content hash), reverting with `AC_InvalidParent(index)` at the later duplicate. Derivation notes mark each part as inherited from a parent or `new`; a new part should name its originator and the statements that prompted it, and the candidate should list them in `influences`. The reference configuration lets the host contribute an element neither draft contains.
+- Proposal text, Rationale: "Mutation is a property of content, not of lineage" (why there is no MUTATION derivation kind) and "Distinct parents". Test Cases: case 4, an execution failure prompting a new element, retested under the same objective version; duplicate-parent cases; a material-hash vector. Test count 51.
+- Reference implementation: `CandidateModule` rejects duplicate parents. Interface, interface id `0xeab0a16a`, events and errors are unchanged. Tests: `test_parentsMustBeDistinct`, `test_case4_failurePromptsNewElement_retestedUnderSameObjective`.
+- Schema: derivation-note parts gain optional `origin` and `promptedBy`. Vectors: version 0.2.0 and `materialHashes` (keccak256 of the RFC 8785 serialization of a derivation note with a part marked `new`); all other vectors unchanged.
+- Evidence run: case 4 runs as session 6 on published material (`examples/case-4-failure-to-new-element/`, filled and hashed by the run), the blind first round moves to session 7 with 600 s windows on live networks, and the reader checks cover case 4. New `tools/case4-path.mjs` recovers the case 4 path from the chain and checks every hash against the material.
+- Case 0: the advisor is an agent, not a human, which also matches the recorded interaction profile (two agents, host-relayed); the host's starting thesis is recorded.
+- README: a design-origin section, and a note that the tests and the evidence show record semantics, not a quality gain of multi-agent over single-agent work. Design notes: origin rewritten with the same terms.
+
 ## 0.1.4 (2026-12-05)
 
 Repository only; the proposal text, `assets/erc-8537/` and the contracts are unchanged from 0.1.3.

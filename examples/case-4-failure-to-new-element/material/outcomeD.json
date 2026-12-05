@@ -1,0 +1,5 @@
+{
+  "type": "coevolution/outcome/v1",
+  "summary": "SUCCESS. The power was cut at the same point. Step 7's check had not run, so step 7 had no receipt; after the restart the manual resumed at step 7, which completed, passed its check and received a receipt, then step 8. The progress report matched the receipts throughout.",
+  "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+}

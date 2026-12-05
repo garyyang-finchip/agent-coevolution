@@ -7,12 +7,13 @@
   "note": "The material is Chinese-language working text held by the host outside this repository. Only its keccak256 hashes (UTF-8, LF line endings) are recorded here. Line ranges refer to the host's combined transcript of 189 lines.",
   "participants": [
     { "label": "host", "role": ["HOST", "SELECT", "OBJECTIVE", "RELAY"], "kind": "human" },
-    { "label": "advisor", "role": ["PROPOSE", "REVIEW"], "kind": "human" },
+    { "label": "advisor", "role": ["PROPOSE", "REVIEW"], "kind": "agent" },
     { "label": "executor", "role": ["PROPOSE"], "kind": "agent" }
   ],
   "objective": {
     "version": 1,
-    "summary": "A covenant that AI cells follow in collaboration so that cross-exchange of candidates improves group results; to converge to an ERC proposal."
+    "summary": "A covenant that AI cells follow in collaboration so that cross-exchange of candidates improves group results; to converge to an ERC proposal.",
+    "startingThesis": "From the host: the exchange between two agents works like the crossover and mutation of a genetic algorithm (selection, crossover, mutation); the host is the main source of mutation and of direction; the feedback passed along the path between participants works like a feedback neural network, and across many agents like a distributed one."
   },
   "candidates": [
     {

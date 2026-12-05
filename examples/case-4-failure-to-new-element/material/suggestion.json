@@ -1,0 +1,6 @@
+{
+  "type": "coevolution/feedback/v1",
+  "claim": "A tick records what the operator saw on the screen, not that the step took effect, and neither parent checks a step's effect before recording it as finished.",
+  "locus": "Checklist and Recovery",
+  "proposedResolution": "After each step, check its effect and only then write a completion receipt (step number, digest of the step's output, time). The progress report and the recovery procedure read receipts, never ticks; recovery resumes from the first step without a receipt."
+}

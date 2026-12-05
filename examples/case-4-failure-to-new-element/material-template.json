@@ -1,0 +1,149 @@
+{
+  "type": "coevolution/case-template/v1",
+  "note": "Material of case 4 with placeholders. The evidence run replaces {host}, {agentA}, {agentB}, {reviewer} with addresses, {A0}, {B0}, {C} with 'session:candidate' references and {failure}, {suggestion} with statement identifiers, then hashes each envelope as keccak256 of its RFC 8785 (JCS) serialization. The filled envelopes are written to material/.",
+  "envelopes": {
+    "charter": {
+      "type": "coevolution/charter/v1",
+      "question": "Write the setup manual for a new node so that an operator who has never seen it can complete the setup unaided, including after a power loss.",
+      "participants": [
+        {
+          "address": "{host}",
+          "roles": [
+            "HOST",
+            "PROPOSE",
+            "REVIEW",
+            "SELECT",
+            "INTAKE",
+            "OBJECTIVE",
+            "RELAY"
+          ],
+          "label": "host"
+        },
+        {
+          "address": "{agentA}",
+          "roles": [
+            "PROPOSE"
+          ],
+          "label": "agentA"
+        },
+        {
+          "address": "{agentB}",
+          "roles": [
+            "PROPOSE"
+          ],
+          "label": "agentB"
+        },
+        {
+          "address": "{reviewer}",
+          "roles": [
+            "REVIEW",
+            "SELECT"
+          ],
+          "label": "reviewer"
+        }
+      ],
+      "interactionProfile": "two-agent-host-relayed",
+      "hashing": "keccak256-jcs",
+      "materialAccess": "Published in full in examples/case-4-failure-to-new-element/material/ of the reference repository. Protocol sample: the material is written in advance and replayed.",
+      "acceptanceRules": [
+        "A version is adopted for the pilot only after an OUTCOME SUCCESS under the objective version in force."
+      ]
+    },
+    "objective": {
+      "type": "coevolution/objective/v1",
+      "goal": "A node setup manual that a first-time operator completes unaided.",
+      "constraints": [
+        "Eight setup steps, run in order.",
+        "The manual includes the operator's progress report."
+      ],
+      "evaluationBasis": "On a fresh machine, cut the power at the end of step 7, while the step writes the node configuration, and resume with the manual. The run passes if the operator completes the setup and the progress report never shows a step as finished whose effect is missing."
+    },
+    "a0": {
+      "type": "coevolution/candidate/v1",
+      "title": "A0: setup manual with a recovery procedure",
+      "mediaType": "text/markdown",
+      "body": "# Node setup (A0)\n\nSteps 1-8 as listed, run in order.\n\n## Recovery\n\nAfter any interruption, restart the machine, find the last step marked in progress in the progress report, and run that step again from its beginning.\n"
+    },
+    "b0": {
+      "type": "coevolution/candidate/v1",
+      "title": "B0: setup manual with a per-step acceptance checklist",
+      "mediaType": "text/markdown",
+      "body": "# Node setup (B0)\n\nSteps 1-8 as listed, run in order.\n\n## Checklist\n\nAfter each step, the operator ticks the step's box in the progress report. The setup is complete when all eight boxes are ticked.\n"
+    },
+    "c": {
+      "type": "coevolution/candidate/v1",
+      "title": "C: recovery procedure plus checklist",
+      "mediaType": "text/markdown",
+      "body": "# Node setup (C)\n\nSteps 1-8 as listed, run in order.\n\n## Checklist\n\nAfter each step, the operator ticks the step's box in the progress report.\n\n## Recovery\n\nAfter any interruption, restart the machine and resume from the first step whose box is not ticked.\n"
+    },
+    "noteC": {
+      "type": "coevolution/derivation-note/v1",
+      "parts": [
+        {
+          "from": "{A0}",
+          "what": "Recovery after an interruption: restart and resume from a recorded position.",
+          "why": "B0 has no recovery path."
+        },
+        {
+          "from": "{B0}",
+          "what": "Per-step checklist in the progress report, used as the recorded position.",
+          "why": "A0 has no per-step record."
+        }
+      ]
+    },
+    "selectionC": {
+      "type": "coevolution/selection/v1",
+      "criteria": "Send to a pilot run under objective version 1."
+    },
+    "outcomeC": {
+      "type": "coevolution/outcome/v1",
+      "summary": "FAILURE. The screen showed step 7 as done and the operator ticked it; the power was cut while the node configuration was still being written. After the restart the manual resumed at step 8 and the progress report showed all eight steps as finished, but the configuration written by step 7 was missing.",
+      "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+    },
+    "suggestion": {
+      "type": "coevolution/feedback/v1",
+      "claim": "A tick records what the operator saw on the screen, not that the step took effect, and neither parent checks a step's effect before recording it as finished.",
+      "locus": "Checklist and Recovery",
+      "proposedResolution": "After each step, check its effect and only then write a completion receipt (step number, digest of the step's output, time). The progress report and the recovery procedure read receipts, never ticks; recovery resumes from the first step without a receipt."
+    },
+    "d": {
+      "type": "coevolution/candidate/v1",
+      "title": "D: C plus verified completion receipts",
+      "mediaType": "text/markdown",
+      "body": "# Node setup (D)\n\nSteps 1-8 as listed, run in order.\n\n## Completion receipts\n\nAfter each step, run the check listed for that step. Only when the check passes, write a receipt: step number, digest of the step's output, time.\n\n## Progress report\n\nThe report shows a step as finished only if it has a receipt.\n\n## Recovery\n\nAfter any interruption, restart the machine and resume from the first step without a receipt.\n"
+    },
+    "noteD": {
+      "type": "coevolution/derivation-note/v1",
+      "parts": [
+        {
+          "from": "{C}",
+          "what": "Step order and the recovery path (A0's part, through C); the per-step progress report (B0's part, through C).",
+          "why": "Both are still needed."
+        },
+        {
+          "from": "new",
+          "what": "Verified completion receipts: a step is recorded as finished only after its effect is checked, and the report and the recovery path read receipts instead of ticks.",
+          "why": "No parent checks a step's effect before recording it; the pilot failure showed a step recorded as finished whose effect was lost.",
+          "origin": "{host}",
+          "promptedBy": [
+            "{failure}",
+            "{suggestion}"
+          ]
+        }
+      ],
+      "answers": [
+        "{failure}",
+        "{suggestion}"
+      ]
+    },
+    "outcomeD": {
+      "type": "coevolution/outcome/v1",
+      "summary": "SUCCESS. The power was cut at the same point. Step 7's check had not run, so step 7 had no receipt; after the restart the manual resumed at step 7, which completed, passed its check and received a receipt, then step 8. The progress report matched the receipts throughout.",
+      "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+    },
+    "selectionD": {
+      "type": "coevolution/selection/v1",
+      "criteria": "Adopt for the pilot: OUTCOME SUCCESS under objective version 1."
+    }
+  }
+}

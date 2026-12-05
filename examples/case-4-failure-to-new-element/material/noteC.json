@@ -1,0 +1,15 @@
+{
+  "type": "coevolution/derivation-note/v1",
+  "parts": [
+    {
+      "from": "6:16",
+      "what": "Recovery after an interruption: restart and resume from a recorded position.",
+      "why": "B0 has no recovery path."
+    },
+    {
+      "from": "6:17",
+      "what": "Per-step checklist in the progress report, used as the recorded position.",
+      "why": "A0 has no per-step record."
+    }
+  ]
+}

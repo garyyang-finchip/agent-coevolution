@@ -14,15 +14,15 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 - Proposal text: [`ERCS/erc-8537.md`](ERCS/erc-8537.md)
 - Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619)
 - Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
-- Status: Draft, v0.1.4
-- Sepolia: deployed and exercised, see [Sepolia deployment](#sepolia-deployment)
+- Status: Draft, v0.2.0
+- Sepolia: see [Sepolia deployment](#sepolia-deployment)
 
 ## Layout
 
 ```
 ERCS/erc-8537.md                      proposal text (ethereum/ERCs format)
 contracts/                            IAgentCoevolution.sol, AgentCoevolutionRegistry.sol (router), CoevolutionStorage.sol, modules/
-test/                                 Foundry-compatible Solidity tests (49 tests incl. fuzz)
+test/                                 Foundry-compatible Solidity tests (51 tests incl. fuzz)
 assets/erc-8537/                      vectors, schemas, assets README (what ships to ethereum/ERCs)
 scripts/make-filing-package.py        builds ercs-pr-package/ (renumbering, discussions-to, checks)
 scripts/evidence-core.mjs             evidence run: deploys and replays the acceptance cases (Node or browser)
@@ -32,6 +32,7 @@ tools/build-artifacts.mjs             writes deployments/build/ (artifacts, clie
 deployments/                          build artifacts, standard JSON input, Sepolia records
 docs/                                 Magicians post, PR description, filing steps, runbook, Sepolia evidence, design notes
 examples/case-0-drafting/             the drafting of this proposal, recorded as the first real case
+examples/case-4-failure-to-new-element/  protocol sample of case 4: published material and a path reader (tools/case4-path.mjs)
 ```
 
 ## Build and test
@@ -53,6 +54,10 @@ npx hardhat test solidity
 
 Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry is a router over four modules that share one storage layout; the largest deployable unit has under 6 KB of runtime bytecode, so every deployment fits under a 2^24 per-transaction gas cap. Requires ERC-165 only; all timepoints are block timestamps.
 
+## Design origin
+
+Agent Coevolution draws on evolutionary search and on the neural-network picture of feedback between units, applied to a group of participants rather than to one model. Candidate solutions form a population. Selection decides which branches participants pursue and which versions they adopt. Crossover combines the contributions of several parents. Mutation introduces an element that no declared parent supplied; a human host or an agent can originate it, and in host-steered work the host is often its main source. Feedback from peers, reviewers and external execution travels along specific paths and shapes both the next candidate and the direction of the next round. The registry records these declared relationships: RECOMBINATION for crossover, parts marked `new` in a derivation note (with originator and prompting statements) for mutation, SELECTION and RELAY for selection, FEEDBACK, RESPONSE, REVIEW and OUTCOME cited as influences for the feedback paths. The process works with fixed model weights; nothing is trained.
+
 ## Model in one paragraph
 
 A **session** fixes the question, a versioned **objective**, roles and intake rules. **Candidates** are content hashes with declared parents (SEED, REVISION, RECOMBINATION, IMPORT) and declared influences. **Statements** are typed, attributable records: FACT, OBJECTIVE, FEEDBACK (with severity), RESPONSE (author's disposition), REVIEW (reviewer's verdict on a specific version), SELECTION (per purpose, with status and conditions), OUTCOME, RELAY, INTAKE digest, CLOSURE. A material objection is in scope for the candidate it was filed on and all its same-session descendants; it is closed on a version only by a review on that version (or an explicit CARRIED review). `reviewClosureCheck` returns SATISFIED, UNSATISFIED or UNDETERMINABLE depending on open objections and on whether the intake scope is complete.
@@ -63,9 +68,13 @@ Two agents draft independently (optionally through the blind first round profile
 
 ## Evidence run
 
-`scripts/evidence-run.mjs` deploys the registry and replays the three acceptance cases and a blind first round (about 100 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
+`scripts/evidence-run.mjs` deploys the registry and replays the four acceptance cases and a blind first round (about 120 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
+
+The tests and the evidence run show that the records and queries behave as specified. They do not measure whether multi-agent coevolution produces better solutions than a single agent; such a claim needs its own benchmark, controls and results.
 
 ## Sepolia deployment
+
+The deployment below runs the v0.1.3 code (before the distinct-parent check of v0.2.0); the v0.2.0 run, with case 4, follows.
 
 | Contract | Address |
 |---|---|

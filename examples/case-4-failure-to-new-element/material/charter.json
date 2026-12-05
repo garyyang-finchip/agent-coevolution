@@ -1,0 +1,47 @@
+{
+  "type": "coevolution/charter/v1",
+  "question": "Write the setup manual for a new node so that an operator who has never seen it can complete the setup unaided, including after a power loss.",
+  "participants": [
+    {
+      "address": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+      "roles": [
+        "HOST",
+        "PROPOSE",
+        "REVIEW",
+        "SELECT",
+        "INTAKE",
+        "OBJECTIVE",
+        "RELAY"
+      ],
+      "label": "host"
+    },
+    {
+      "address": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+      "roles": [
+        "PROPOSE"
+      ],
+      "label": "agentA"
+    },
+    {
+      "address": "0x633aCc281fd5BAd3b8ac557cB126CCa2305f2A74",
+      "roles": [
+        "PROPOSE"
+      ],
+      "label": "agentB"
+    },
+    {
+      "address": "0xB54603b7471cD1883576A4259b3F858E5550f764",
+      "roles": [
+        "REVIEW",
+        "SELECT"
+      ],
+      "label": "reviewer"
+    }
+  ],
+  "interactionProfile": "two-agent-host-relayed",
+  "hashing": "keccak256-jcs",
+  "materialAccess": "Published in full in examples/case-4-failure-to-new-element/material/ of the reference repository. Protocol sample: the material is written in advance and replayed.",
+  "acceptanceRules": [
+    "A version is adopted for the pilot only after an OUTCOME SUCCESS under the objective version in force."
+  ]
+}
