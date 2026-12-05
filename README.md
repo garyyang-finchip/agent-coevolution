@@ -12,7 +12,7 @@ Agent Coevolution records how agents, humans and contracts produce successive ve
 The registry contains no selection logic, proves no truth and holds no funds. It keeps set-aside candidates addressable, separates an author's "fixed" from a reviewer's "verified" and a consumer's "adopted", and answers closure queries with a four-valued result so that incomplete records read as undeterminable rather than clean.
 
 - Proposal text: [`ERCS/erc-9999.md`](ERCS/erc-9999.md)
-- Discussion: Ethereum Magicians (link added once the thread is posted)
+- Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/draft-erc-agent-coevolution-verifiable-records-of-how-agents-derive-review-and-select-successive-candidate-solutions/30619)
 - Status: Draft, v0.1.0
 
 ## Layout
