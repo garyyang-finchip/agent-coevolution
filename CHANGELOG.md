@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.3 (2026-12-05)
+
+- Reference registry split into a router and four modules (`SessionModule`, `CandidateModule`, `StatementModule`, `ViewModule`) over one shared storage layout (`CoevolutionStorage`), dispatched by delegatecall with immutable module addresses. On Sepolia the single 16 KB contract estimated at 25.0 M gas to deploy, above the 16,777,216 per-transaction cap; the largest unit now has 5.9 KB of runtime bytecode. Interface, behaviour, interface id `0xeab0a16a`, selectors and events are unchanged.
+- Custom errors moved to `ICoevolutionErrors`; tests reference them there. New `test/Router.t.sol` (4 tests): every interface function is routed and the routed selectors XOR to the interface id; unknown selectors revert; the constructor requires module code; module storage is never used. 49 tests in total.
+- Evidence run split into `scripts/evidence-core.mjs` (environment-independent; runs in Node or a browser page) and the Node wrapper `scripts/evidence-run.mjs`; it deploys the four modules and the router, takes live gas estimates with a 20 percent margin capped below 2^24, and widens the blind-round windows on live networks to 300 s each.
+- `tools/build-artifacts.mjs` writes `deployments/build/` (one artifact per deployable contract, `client-abi.json`, standard JSON input).
+- Proposal text: Reference Implementation section and a Security Considerations paragraph on the module layout; test count 49.
+
+## 0.1.2 (2026-12-05)
+
+- Number assigned: ERC-8537. `ERCS/erc-9999.md` is now `ERCS/erc-8537.md`, `assets/erc-9999/` is now `assets/erc-8537/`, and every reference in the proposal, contracts, tests, vectors, scripts and docs follows. `discussions-to` points to the retitled Magicians topic (same topic id 30619).
+- `scripts/make-filing-package.py` detects the repository's current number, so it runs without `--number` after renumbering; `--apply-repo` also renumbers contracts and tests.
+- No change to the registry's behaviour, interface or interface id.
+
 ## 0.1.1 (2026-12-05)
 
 - No dependency on a clock standard. `requires` is now ERC-165 only. The registry no longer exposes `clock()` / `CLOCK_MODE()` and no longer reports a clock interface through ERC-165; every timepoint is `block.timestamp` as `uint48`, defined in the proposal text. `IAgentCoevolution` and its interface id `0xeab0a16a` are unchanged.

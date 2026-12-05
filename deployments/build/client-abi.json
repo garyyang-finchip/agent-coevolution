@@ -1,0 +1,1951 @@
+{
+ "abi": [
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "author",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "enum IAgentCoevolution.Derivation",
+     "name": "derivation",
+     "type": "uint8"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint32",
+     "name": "generation",
+     "type": "uint32"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint32",
+     "name": "round",
+     "type": "uint32"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "contentHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "CandidateSubmitted",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    }
+   ],
+   "name": "CommitmentForfeited",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint48",
+     "name": "at",
+     "type": "uint48"
+    }
+   ],
+   "name": "IntakeClosed",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "uint32",
+     "name": "version",
+     "type": "uint32"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "objectiveHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "ObjectiveChanged",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "declarer",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint8",
+     "name": "mode",
+     "type": "uint8"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "provenanceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "ProvenanceDeclared",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "account",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint32",
+     "name": "roles",
+     "type": "uint32"
+    }
+   ],
+   "name": "RolesChanged",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint32",
+     "name": "round",
+     "type": "uint32"
+    }
+   ],
+   "name": "RoundAdvanced",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "commitment",
+     "type": "bytes32"
+    }
+   ],
+   "name": "SeedCommitted",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": false,
+     "internalType": "enum IAgentCoevolution.SessionState",
+     "name": "state",
+     "type": "uint8"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "summaryHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "SessionClosed",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "address",
+     "name": "host",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "charterHash",
+     "type": "bytes32"
+    },
+    {
+     "indexed": false,
+     "internalType": "bytes32",
+     "name": "objectiveHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "SessionOpened",
+   "type": "event"
+  },
+  {
+   "anonymous": false,
+   "inputs": [
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    },
+    {
+     "indexed": true,
+     "internalType": "enum IAgentCoevolution.Kind",
+     "name": "kind",
+     "type": "uint8"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint8",
+     "name": "code",
+     "type": "uint8"
+    },
+    {
+     "indexed": false,
+     "internalType": "address",
+     "name": "filer",
+     "type": "address"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint256",
+     "name": "targetStatementId",
+     "type": "uint256"
+    }
+   ],
+   "name": "StatementFiled",
+   "type": "event"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "factHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "addFact",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    }
+   ],
+   "name": "advanceRound",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "candidateOf",
+   "outputs": [
+    {
+     "components": [
+      {
+       "internalType": "uint256",
+       "name": "sessionId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "address",
+       "name": "author",
+       "type": "address"
+      },
+      {
+       "internalType": "enum IAgentCoevolution.Derivation",
+       "name": "derivation",
+       "type": "uint8"
+      },
+      {
+       "internalType": "uint32",
+       "name": "generation",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint32",
+       "name": "round",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint32",
+       "name": "objectiveVersion",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint48",
+       "name": "submittedAt",
+       "type": "uint48"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "contentHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "noteHash",
+       "type": "bytes32"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.Candidate",
+     "name": "",
+     "type": "tuple"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "closeIntake",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "enum IAgentCoevolution.SessionState",
+     "name": "state",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "summaryHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "closeSession",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "commitment",
+     "type": "bytes32"
+    }
+   ],
+   "name": "commitSeed",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    }
+   ],
+   "name": "commitmentOf",
+   "outputs": [
+    {
+     "internalType": "bytes32",
+     "name": "commitment",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "enum IAgentCoevolution.CommitState",
+     "name": "state",
+     "type": "uint8"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    },
+    {
+     "internalType": "uint8",
+     "name": "mode",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "provenanceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "declareProvenance",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint8",
+     "name": "severity",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "claimHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "fileFeedback",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    }
+   ],
+   "name": "forfeitCommitment",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "account",
+     "type": "address"
+    },
+    {
+     "internalType": "uint32",
+     "name": "roles",
+     "type": "uint32"
+    }
+   ],
+   "name": "grantRoles",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "influencesOf",
+   "outputs": [
+    {
+     "internalType": "uint256[]",
+     "name": "",
+     "type": "uint256[]"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "intakeStatus",
+   "outputs": [
+    {
+     "internalType": "enum IAgentCoevolution.Check",
+     "name": "",
+     "type": "uint8"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "ancestorId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "isDescendant",
+   "outputs": [
+    {
+     "internalType": "bool",
+     "name": "descendant",
+     "type": "bool"
+    },
+    {
+     "internalType": "bool",
+     "name": "determinable",
+     "type": "bool"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "feedbackId",
+     "type": "uint256"
+    }
+   ],
+   "name": "latestReviewOf",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "reviewId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "feedbackId",
+     "type": "uint256"
+    }
+   ],
+   "name": "objectionStatus",
+   "outputs": [
+    {
+     "internalType": "enum IAgentCoevolution.ObjectionStatus",
+     "name": "",
+     "type": "uint8"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "objectionsOn",
+   "outputs": [
+    {
+     "internalType": "uint256[]",
+     "name": "",
+     "type": "uint256[]"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint32",
+     "name": "version",
+     "type": "uint32"
+    }
+   ],
+   "name": "objectiveAt",
+   "outputs": [
+    {
+     "internalType": "bytes32",
+     "name": "",
+     "type": "bytes32"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "components": [
+      {
+       "internalType": "bytes32",
+       "name": "charterHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "objectiveHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "enum IAgentCoevolution.IntakeMode",
+       "name": "intakeMode",
+       "type": "uint8"
+      },
+      {
+       "internalType": "enum IAgentCoevolution.CarryMode",
+       "name": "carryMode",
+       "type": "uint8"
+      },
+      {
+       "internalType": "uint32",
+       "name": "maxRounds",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint48",
+       "name": "intakeWindow",
+       "type": "uint48"
+      },
+      {
+       "internalType": "bool",
+       "name": "openProposals",
+       "type": "bool"
+      },
+      {
+       "internalType": "bool",
+       "name": "openFeedback",
+       "type": "bool"
+      },
+      {
+       "internalType": "bool",
+       "name": "authorMaySelect",
+       "type": "bool"
+      },
+      {
+       "internalType": "bool",
+       "name": "blindFirstRound",
+       "type": "bool"
+      },
+      {
+       "internalType": "uint48",
+       "name": "commitDeadline",
+       "type": "uint48"
+      },
+      {
+       "internalType": "uint48",
+       "name": "revealDeadline",
+       "type": "uint48"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.SessionConfig",
+     "name": "config",
+     "type": "tuple"
+    }
+   ],
+   "name": "openSession",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "parentsOf",
+   "outputs": [
+    {
+     "components": [
+      {
+       "internalType": "uint256",
+       "name": "sessionId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "candidateId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "contentHash",
+       "type": "bytes32"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.Parent[]",
+     "name": "",
+     "type": "tuple[]"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint32",
+     "name": "count",
+     "type": "uint32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "root",
+     "type": "bytes32"
+    }
+   ],
+   "name": "postIntakeDigest",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "participant",
+     "type": "address"
+    },
+    {
+     "internalType": "address",
+     "name": "declarer",
+     "type": "address"
+    }
+   ],
+   "name": "provenanceOf",
+   "outputs": [
+    {
+     "internalType": "uint8",
+     "name": "mode",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "provenanceHash",
+     "type": "bytes32"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "recipient",
+     "type": "address"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "noteHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "relay",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "relayId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "selectionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint8",
+     "name": "result",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "resultHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "reportOutcome",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "feedbackId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint8",
+     "name": "disposition",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "claimHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "respond",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "contentHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "salt",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "noteHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "revealSeed",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "feedbackId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint8",
+     "name": "verdict",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "claimHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "review",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "reviewClosureCheck",
+   "outputs": [
+    {
+     "internalType": "enum IAgentCoevolution.Check",
+     "name": "result",
+     "type": "uint8"
+    },
+    {
+     "internalType": "uint256",
+     "name": "openObjections",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "account",
+     "type": "address"
+    },
+    {
+     "internalType": "uint32",
+     "name": "roles",
+     "type": "uint32"
+    }
+   ],
+   "name": "revokeRoles",
+   "outputs": [],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "address",
+     "name": "account",
+     "type": "address"
+    }
+   ],
+   "name": "rolesOf",
+   "outputs": [
+    {
+     "internalType": "uint32",
+     "name": "",
+     "type": "uint32"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "purpose",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "uint8",
+     "name": "status",
+     "type": "uint8"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "criteriaHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "evidenceHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "conditionsHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "select",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "purpose",
+     "type": "bytes32"
+    }
+   ],
+   "name": "selectionsFor",
+   "outputs": [
+    {
+     "internalType": "uint256[]",
+     "name": "",
+     "type": "uint256[]"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "name": "selectionsOf",
+   "outputs": [
+    {
+     "internalType": "uint256[]",
+     "name": "",
+     "type": "uint256[]"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    }
+   ],
+   "name": "sessionOf",
+   "outputs": [
+    {
+     "components": [
+      {
+       "components": [
+        {
+         "internalType": "bytes32",
+         "name": "charterHash",
+         "type": "bytes32"
+        },
+        {
+         "internalType": "bytes32",
+         "name": "objectiveHash",
+         "type": "bytes32"
+        },
+        {
+         "internalType": "enum IAgentCoevolution.IntakeMode",
+         "name": "intakeMode",
+         "type": "uint8"
+        },
+        {
+         "internalType": "enum IAgentCoevolution.CarryMode",
+         "name": "carryMode",
+         "type": "uint8"
+        },
+        {
+         "internalType": "uint32",
+         "name": "maxRounds",
+         "type": "uint32"
+        },
+        {
+         "internalType": "uint48",
+         "name": "intakeWindow",
+         "type": "uint48"
+        },
+        {
+         "internalType": "bool",
+         "name": "openProposals",
+         "type": "bool"
+        },
+        {
+         "internalType": "bool",
+         "name": "openFeedback",
+         "type": "bool"
+        },
+        {
+         "internalType": "bool",
+         "name": "authorMaySelect",
+         "type": "bool"
+        },
+        {
+         "internalType": "bool",
+         "name": "blindFirstRound",
+         "type": "bool"
+        },
+        {
+         "internalType": "uint48",
+         "name": "commitDeadline",
+         "type": "uint48"
+        },
+        {
+         "internalType": "uint48",
+         "name": "revealDeadline",
+         "type": "uint48"
+        }
+       ],
+       "internalType": "struct IAgentCoevolution.SessionConfig",
+       "name": "config",
+       "type": "tuple"
+      },
+      {
+       "internalType": "enum IAgentCoevolution.SessionState",
+       "name": "state",
+       "type": "uint8"
+      },
+      {
+       "internalType": "address",
+       "name": "host",
+       "type": "address"
+      },
+      {
+       "internalType": "uint32",
+       "name": "round",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint32",
+       "name": "objectiveVersion",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint48",
+       "name": "openedAt",
+       "type": "uint48"
+      },
+      {
+       "internalType": "uint48",
+       "name": "closedAt",
+       "type": "uint48"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.SessionInfo",
+     "name": "",
+     "type": "tuple"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "objectiveHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "noteHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "setObjective",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint32",
+     "name": "version",
+     "type": "uint32"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "name": "statementOf",
+   "outputs": [
+    {
+     "components": [
+      {
+       "internalType": "uint256",
+       "name": "sessionId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "enum IAgentCoevolution.Kind",
+       "name": "kind",
+       "type": "uint8"
+      },
+      {
+       "internalType": "uint8",
+       "name": "code",
+       "type": "uint8"
+      },
+      {
+       "internalType": "address",
+       "name": "filer",
+       "type": "address"
+      },
+      {
+       "internalType": "address",
+       "name": "subject",
+       "type": "address"
+      },
+      {
+       "internalType": "uint256",
+       "name": "candidateId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "targetStatementId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "claimHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "evidenceHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "auxHash",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "purpose",
+       "type": "bytes32"
+      },
+      {
+       "internalType": "uint32",
+       "name": "objectiveVersion",
+       "type": "uint32"
+      },
+      {
+       "internalType": "uint48",
+       "name": "filedAt",
+       "type": "uint48"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.Statement",
+     "name": "",
+     "type": "tuple"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "contentHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "noteHash",
+     "type": "bytes32"
+    },
+    {
+     "internalType": "enum IAgentCoevolution.Derivation",
+     "name": "derivation",
+     "type": "uint8"
+    },
+    {
+     "components": [
+      {
+       "internalType": "uint256",
+       "name": "sessionId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "uint256",
+       "name": "candidateId",
+       "type": "uint256"
+      },
+      {
+       "internalType": "bytes32",
+       "name": "contentHash",
+       "type": "bytes32"
+      }
+     ],
+     "internalType": "struct IAgentCoevolution.Parent[]",
+     "name": "parents",
+     "type": "tuple[]"
+    },
+    {
+     "internalType": "uint256[]",
+     "name": "influences",
+     "type": "uint256[]"
+    }
+   ],
+   "name": "submitCandidate",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "sessionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "uint256",
+     "name": "selectionId",
+     "type": "uint256"
+    },
+    {
+     "internalType": "bytes32",
+     "name": "reasonHash",
+     "type": "bytes32"
+    }
+   ],
+   "name": "withdrawSelection",
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "nonpayable",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "AC_AlreadyClosed",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_AlreadyCommitted",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_AuthorMayNotSelect",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_BlindRoundActive",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_CarryNotAllowed",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_CommitWindowClosed",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_CommitmentMismatch",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_ConditionsRequired",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_IntakeClosed",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_IntakeOpen",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_InvalidCode",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_InvalidConfig",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_InvalidDerivation",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "index",
+     "type": "uint256"
+    }
+   ],
+   "name": "AC_InvalidInfluence",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "index",
+     "type": "uint256"
+    }
+   ],
+   "name": "AC_InvalidParent",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NoModuleCode",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NotAuthor",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint32",
+     "name": "required",
+     "type": "uint32"
+    }
+   ],
+   "name": "AC_NotAuthorised",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NotInScope",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NotSelector",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NothingSelected",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_NothingToReveal",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_RevealWindowClosed",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_RevealsPending",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_RoundLimit",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_SessionNotOpen",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_UnknownCandidate",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "bytes4",
+     "name": "selector",
+     "type": "bytes4"
+    }
+   ],
+   "name": "AC_UnknownFunction",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_UnknownSession",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_UnknownStatement",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_WrongKind",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "AC_WrongSession",
+   "type": "error"
+  },
+  {
+   "inputs": [],
+   "name": "candidateModule",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "bytes4",
+     "name": "s",
+     "type": "bytes4"
+    }
+   ],
+   "name": "moduleOf",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "sessionModule",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "statementModule",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "bytes4",
+     "name": "interfaceId",
+     "type": "bytes4"
+    }
+   ],
+   "name": "supportsInterface",
+   "outputs": [
+    {
+     "internalType": "bool",
+     "name": "",
+     "type": "bool"
+    }
+   ],
+   "stateMutability": "pure",
+   "type": "function"
+  },
+  {
+   "inputs": [],
+   "name": "viewModule",
+   "outputs": [
+    {
+     "internalType": "address",
+     "name": "",
+     "type": "address"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  }
+ ]
+}

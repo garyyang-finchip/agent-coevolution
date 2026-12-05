@@ -3,12 +3,21 @@ pragma solidity ^0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {AgentCoevolutionRegistry} from "../contracts/AgentCoevolutionRegistry.sol";
+import {SessionModule} from "../contracts/modules/SessionModule.sol";
+import {CandidateModule} from "../contracts/modules/CandidateModule.sol";
+import {StatementModule} from "../contracts/modules/StatementModule.sol";
+import {ViewModule} from "../contracts/modules/ViewModule.sol";
+import {IERC165} from "../contracts/interfaces/IERC165.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
+
+/// @dev The registry as clients see it: the normative interface plus ERC-165.
+interface IRegistry is IAgentCoevolution, IERC165 {}
 
 /// @dev Shared fixtures: a registry, named actors, and helpers that mirror the
 ///      two-agent host-relayed reference configuration.
 abstract contract CoevolutionBase is Test {
-    AgentCoevolutionRegistry internal reg;
+    IRegistry internal reg;
+    AgentCoevolutionRegistry internal router;
 
     address internal host = makeAddr("host");        // human host / creator
     address internal agentA = makeAddr("agentA");    // first drafting agent
@@ -26,7 +35,10 @@ abstract contract CoevolutionBase is Test {
     uint256[] internal noInfluences;
 
     function setUp() public virtual {
-        reg = new AgentCoevolutionRegistry();
+        router = new AgentCoevolutionRegistry(
+            address(new SessionModule()), address(new CandidateModule()), address(new StatementModule()), address(new ViewModule())
+        );
+        reg = IRegistry(address(router));
         vm.warp(1_700_000_000);
     }
 

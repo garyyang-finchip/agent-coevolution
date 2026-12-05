@@ -1,33 +1,35 @@
 # Sepolia evidence runbook
 
-`scripts/evidence-run.mjs` deploys `AgentCoevolutionRegistry` and replays, on a live network, the three acceptance cases and a blind first round that the test suite pins. It then reads the records back through a provider with no role, as the hand-over party would, and writes:
+The evidence run deploys the reference registry (four modules, then the router) and replays, on a live network, the three acceptance cases and a blind first round that the test suite pins. It then reads the records back through a provider with no role, as a hand-over party would.
 
-- `deployments/<network>.json`: registry address, actor addresses, every session / candidate / statement identifier created, the closure-check results and the lineage resolved by the reader;
-- `deployments/<network>.transactions.json`: every transaction with hash, block and gas.
+The logic lives in `scripts/evidence-core.mjs`, which depends only on the ethers object it is given. It runs in Node through `scripts/evidence-run.mjs`, or in a browser page through `scripts/evidence-browser.js`.
 
-## Requirements
+## Gas on Sepolia
 
-- Node 22 and the repository's `npm install` (ethers v6).
-- A funded deployer key. The run is about 100 transactions and about 16.4 M gas in total (registry deployment 3.49 M); at 2 gwei that is about 0.033 ETH, so fund at least 0.1 Sepolia ETH to leave room for gas-price spikes. Actor accounts are derived from the deployer key and topped up by the deployer on demand.
-- An RPC endpoint.
+Sepolia currently prices code deposit and new storage several times higher than mainnet and caps a transaction at 16,777,216 gas. The single-contract registry of v0.1.2 estimated at 25.0 M gas to deploy, which is why v0.1.3 splits it into modules. The runner takes every gas limit from a live `eth_estimateGas` plus 20 percent (capped below 2^24) and sets the priority fee to the node's suggestion with a floor of 0.01 gwei. Fund the deployer with 0.1 Sepolia ETH; actor accounts are derived from the deployer key and topped up on demand. The blind first round waits for real time (300 s commit window, 300 s reveal window).
 
-## Run
+## Node
 
 ```
-RPC_URL=https://ethereum-sepolia-rpc.publicnode.com \
-DEPLOYER_KEY=0x... \
+npm install
+npx hardhat build && node tools/build-artifacts.mjs     # or use deployments/build/ as committed
+RPC_URL=https://ethereum-sepolia-rpc.publicnode.com DEPLOYER_KEY=0x... \
 node scripts/evidence-run.mjs --network sepolia
 ```
 
-The blind first round waits for real time to pass (commit window about 150 s, reveal window about 240 s), so the run takes a few minutes. Reusing an already deployed registry: set `REGISTRY=0x...`.
+Records: `deployments/sepolia.json` (contract addresses, actors, every session / candidate / statement identifier, reader results) and `deployments/sepolia.transactions.json` (hash, block, gas per transaction).
 
-Local rehearsal (what was done before delivery):
+Local rehearsal:
 
 ```
 npx hardhat node &
 LOCAL=1 RPC_URL=http://127.0.0.1:8545 DEPLOYER_KEY=0x... FAUCET_KEY=<hardhat account 0 key> \
 node scripts/evidence-run.mjs --network local
 ```
+
+## Browser
+
+`scripts/evidence-browser.js` is pasted into the developer console of a page whose origin may call the RPC endpoint (for example the endpoint's own page). It loads ethers from a CDN, fetches `scripts/evidence-core.mjs` and `deployments/build/*.json` from a pinned commit of this repository, checks their SHA-256 against the values written in it, and runs. Progress and results are kept in `window.coevolution`.
 
 ## Expected reader results
 
@@ -37,17 +39,18 @@ node scripts/evidence-run.mjs --network local
 | `reviewClosureCheck(S1 C)` | UNSATISFIED, 1 open (closure was on C2) |
 | `reviewClosureCheck(S2 C)` | UNSATISFIED, 1 open |
 | `reviewClosureCheck(S5 D)` | UNDETERMINABLE (D's intake still open) |
-| `objectionStatus(S5 D, G)` | NOT_APPLICABLE (objection belongs to session 4) |
-| `selectionsFor(S3, production)` | CONDITIONAL (objective v1) then SELECTED (objective v2) |
-| `parentsOf(D)` resolved one level up | (S4, B1, keccak256("S4 B1")) and (S4, A1, keccak256("S4 A1")) |
+| `objectionStatus(S5 D, G)` | NOT_APPLICABLE (objection belongs to session S4) |
+| `selectionsFor(S3, production)` | CONDITIONAL (objective v1), then SELECTED (objective v2) |
+| `parentsOf(D)`, one level up | (S4, B1) and (S4, A1) with their content hashes |
 | `sessionOf(S6).round` | 1 after both reveals |
+| `supportsInterface(0xeab0a16a)` | true |
 
 ## Verification
 
-`deployments/build/standard-json-input.json` is the exact compiler input (solc 0.8.28, optimizer 200, via-IR, cancun) and `deployments/build/AgentCoevolutionRegistry.json` the resulting artifact; use them for Sourcify or Etherscan standard-JSON verification of the deployed registry.
+`deployments/build/standard-json-input.json` is the exact compiler input (solc 0.8.28, optimizer 200, via-IR, cancun) for all five deployable contracts; `deployments/build/<Contract>.json` holds each artifact. Use them for Sourcify or Etherscan standard-JSON verification.
 
 ## After the run
 
-1. Commit `deployments/sepolia.json` and `deployments/sepolia.transactions.json`.
-2. Add the registry address and block range to the README's deployment table.
-3. Post the evidence as a reply in the Magicians thread (or, for a revision, edit that revision's post).
+1. Commit `deployments/sepolia.json`, `deployments/sepolia.transactions.json` and `docs/sepolia-evidence.md`.
+2. Add the addresses to the README.
+3. Note the evidence in the Magicians thread.

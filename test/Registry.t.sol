@@ -2,7 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {CoevolutionBase} from "./Base.t.sol";
-import {AgentCoevolutionRegistry} from "../contracts/AgentCoevolutionRegistry.sol";
+import {ICoevolutionErrors} from "../contracts/ICoevolutionErrors.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
 import {IERC165} from "../contracts/interfaces/IERC165.sol";
 
@@ -10,13 +10,13 @@ contract RegistryTest is CoevolutionBase {
     // ---------------- introspection ----------------
 
     function test_interfaceIdMatchesVectors() public pure {
-        // assets/erc-9999/vectors/vectors.json: interfaceIds.IAgentCoevolution
+        // assets/erc-8537/vectors/vectors.json: interfaceIds.IAgentCoevolution
         assertEq(type(IAgentCoevolution).interfaceId, bytes4(0xeab0a16a));
         assertEq(type(IERC165).interfaceId, bytes4(0x01ffc9a7));
     }
 
     function test_commitmentVector() public pure {
-        // assets/erc-9999/vectors/vectors.json: commitments[0]
+        // assets/erc-8537/vectors/vectors.json: commitments[0]
         bytes32 c = keccak256(abi.encode(uint256(1), address(0x00000000000000000000000000000000000000A1), keccak256("A0 blind draft"), keccak256("saltA")));
         assertEq(c, 0x6143d5bbd499dd6c610c8c9821bb93c8afc10faa021dab6a7ae9cc750dae3e17);
     }
@@ -44,21 +44,21 @@ contract RegistryTest is CoevolutionBase {
     function test_openSession_rejectsEmptyObjective() public {
         IAgentCoevolution.SessionConfig memory c = defaultConfig();
         c.objectiveHash = bytes32(0);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidConfig.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
         reg.openSession(c);
     }
 
     function test_grantRoles_onlyHost() public {
         uint256 sid = openStandardSession();
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.HOST));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.HOST));
         reg.grantRoles(sid, agentA, CoevolutionRoles.SELECT);
 
         vm.prank(host);
         reg.revokeRoles(sid, agentA, CoevolutionRoles.PROPOSE);
         assertEq(reg.rolesOf(sid, agentA), 0);
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.PROPOSE));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.PROPOSE));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.SEED, noParents, noInfluences);
     }
 
@@ -90,14 +90,14 @@ contract RegistryTest is CoevolutionBase {
 
         // only OBJECTIVE role may change the objective; agentA cannot
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.OBJECTIVE));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.OBJECTIVE));
         reg.setObjective(sid, keccak256("v3"), bytes32(0));
     }
 
     function test_factRequiresRoleUnlessOpenFeedback() public {
         uint256 sid = openStandardSession();
         vm.prank(stranger);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, uint32(0)));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, uint32(0)));
         reg.addFact(sid, keccak256("f"), bytes32(0));
 
         IAgentCoevolution.SessionConfig memory c = defaultConfig();
@@ -114,7 +114,7 @@ contract RegistryTest is CoevolutionBase {
         reg.advanceRound(sid);
         reg.advanceRound(sid);
         assertEq(reg.sessionOf(sid).round, 3);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RoundLimit.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RoundLimit.selector);
         reg.advanceRound(sid);
         vm.stopPrank();
     }
@@ -122,7 +122,7 @@ contract RegistryTest is CoevolutionBase {
     function test_close_convergedNeedsSelection_noConvergenceDoesNot() public {
         uint256 sid = openStandardSession();
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NothingSelected.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NothingSelected.selector);
         reg.closeSession(sid, IAgentCoevolution.SessionState.CONVERGED, keccak256("summary"));
 
         vm.prank(host);
@@ -134,7 +134,7 @@ contract RegistryTest is CoevolutionBase {
 
         // no new candidates after closure
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_SessionNotOpen.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_SessionNotOpen.selector);
         reg.submitCandidate(sid, keccak256("late"), bytes32(0), IAgentCoevolution.Derivation.SEED, noParents, noInfluences);
     }
 
@@ -146,7 +146,7 @@ contract RegistryTest is CoevolutionBase {
         reg.closeSession(sid, IAgentCoevolution.SessionState.CONVERGED, keccak256("done"));
 
         vm.prank(stranger);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, uint32(0)));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, uint32(0)));
         reg.fileFeedback(sid, a0, CoevolutionCodes.SEVERITY_MINOR, keccak256("typo"), bytes32(0));
 
         vm.prank(agentB);
@@ -194,44 +194,44 @@ contract RegistryTest is CoevolutionBase {
 
         // SEED with parents
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidDerivation.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidDerivation.selector);
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.SEED, one(sid, a0), noInfluences);
 
         // REVISION needs exactly one same-session parent
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidDerivation.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidDerivation.selector);
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.REVISION, noParents, noInfluences);
 
         // RECOMBINATION needs two or more parents
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidDerivation.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidDerivation.selector);
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.RECOMBINATION, one(sid, a0), noInfluences);
 
         // IMPORT cannot take a same-session parent
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_InvalidParent.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 0));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, one(sid, a0), noInfluences);
 
         // parent content hash must match when given
         IAgentCoevolution.Parent[] memory ps = one(sid, a0);
         ps[0].contentHash = keccak256("not A0");
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_InvalidParent.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 0));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.REVISION, ps, noInfluences);
 
         // unknown parent
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_InvalidParent.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 0));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.REVISION, one(sid, 99), noInfluences);
 
         // unknown influence
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_InvalidInfluence.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidInfluence.selector, 0));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.REVISION, one(sid, a0), arr1(999));
 
         // empty content hash
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidConfig.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
         reg.submitCandidate(sid, bytes32(0), bytes32(0), IAgentCoevolution.Derivation.SEED, noParents, noInfluences);
     }
 
@@ -248,7 +248,7 @@ contract RegistryTest is CoevolutionBase {
         // external parent without a content hash is rejected
         ext[0].contentHash = bytes32(0);
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_InvalidParent.selector, 0));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_InvalidParent.selector, 0));
         reg.submitCandidate(sid, keccak256("x"), bytes32(0), IAgentCoevolution.Derivation.IMPORT, ext, noInfluences);
     }
 
@@ -268,7 +268,7 @@ contract RegistryTest is CoevolutionBase {
         uint256 a0 = seed(sid, agentA, "A0");
 
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidCode.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidCode.selector);
         reg.fileFeedback(sid, a0, 0, keccak256("?"), bytes32(0));
 
         uint256 fb = objection(sid, agentB, a0, "resume reports unfinished actions as finished");
@@ -276,7 +276,7 @@ contract RegistryTest is CoevolutionBase {
         assertEq(uint8(reg.objectionStatus(a0, fb)), uint8(IAgentCoevolution.ObjectionStatus.OPEN));
 
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NotAuthor.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NotAuthor.selector);
         reg.respond(sid, fb, CoevolutionCodes.RESPONSE_ADOPTED, keccak256("r"), bytes32(0));
 
         vm.prank(agentA);
@@ -299,13 +299,13 @@ contract RegistryTest is CoevolutionBase {
         assertEq(uint8(reg.intakeStatus(a0)), uint8(IAgentCoevolution.Check.SATISFIED));
 
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_IntakeClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_IntakeClosed.selector);
         reg.fileFeedback(sid, a0, CoevolutionCodes.SEVERITY_MATERIAL, keccak256("late objection"), bytes32(0));
         vm.prank(agentB);
         reg.fileFeedback(sid, a0, CoevolutionCodes.SEVERITY_SUGGESTION, keccak256("late suggestion"), bytes32(0));
 
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_IntakeClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_IntakeClosed.selector);
         reg.closeIntake(sid, a0);
     }
 
@@ -326,12 +326,12 @@ contract RegistryTest is CoevolutionBase {
         uint256 fb = objection(sid, agentB, a0, "resume bug");
 
         vm.prank(agentB);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.REVIEW));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.REVIEW));
         reg.review(sid, a0, fb, CoevolutionCodes.REVIEW_CLOSED, keccak256("v"), bytes32(0));
 
         // b0 is not a descendant of a0: out of scope
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NotInScope.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NotInScope.selector);
         reg.review(sid, b0, fb, CoevolutionCodes.REVIEW_CLOSED, keccak256("v"), bytes32(0));
 
         vm.prank(reviewer);
@@ -373,11 +373,11 @@ contract RegistryTest is CoevolutionBase {
         uint256 fb2 = objection(sid, agentA, b0, "missing rollback step");
         uint256 b1 = revise(sid, agentB, b0, "B1", noInfluences);
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CarryNotAllowed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CarryNotAllowed.selector);
         reg.review(sid, b1, fb2, CoevolutionCodes.REVIEW_CARRIED, keccak256("x"), bytes32(0));
         // nor on the objection's own candidate
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CarryNotAllowed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CarryNotAllowed.selector);
         reg.review(sid, b0, fb2, CoevolutionCodes.REVIEW_CARRIED, keccak256("x"), bytes32(0));
     }
 
@@ -391,7 +391,7 @@ contract RegistryTest is CoevolutionBase {
         reg.review(sid, a0, fb, CoevolutionCodes.REVIEW_CLOSED, keccak256("ok"), bytes32(0));
         uint256 a1 = revise(sid, agentA, a0, "A1", noInfluences);
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CarryNotAllowed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CarryNotAllowed.selector);
         reg.review(sid, a1, fb, CoevolutionCodes.REVIEW_CARRIED, keccak256("x"), bytes32(0));
     }
 
@@ -402,22 +402,22 @@ contract RegistryTest is CoevolutionBase {
         uint256 a0 = seed(sid, agentA, "A0");
 
         vm.prank(agentB);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.SELECT));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.SELECT));
         reg.select(sid, a0, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0), bytes32(0), bytes32(0));
 
         // the author holds SELECT but may not select its own candidate by default
         vm.prank(host);
         reg.grantRoles(sid, agentA, CoevolutionRoles.SELECT);
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_AuthorMayNotSelect.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_AuthorMayNotSelect.selector);
         reg.select(sid, a0, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0), bytes32(0), bytes32(0));
 
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_ConditionsRequired.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_ConditionsRequired.selector);
         reg.select(sid, a0, PURPOSE_PRODUCTION, CoevolutionCodes.SELECTION_CONDITIONAL, bytes32(0), bytes32(0), bytes32(0));
 
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidCode.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidCode.selector);
         reg.select(sid, a0, PURPOSE_PRODUCTION, CoevolutionCodes.SELECTION_WITHDRAWN, bytes32(0), bytes32(0), bytes32(0));
 
         uint256 sel = selectFor(sid, reviewer, a0, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0));
@@ -445,7 +445,7 @@ contract RegistryTest is CoevolutionBase {
         uint256 sel = selectFor(sid, reviewer, a0, PURPOSE_PILOT, CoevolutionCodes.SELECTION_SELECTED, bytes32(0));
 
         vm.prank(selector2);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NotSelector.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NotSelector.selector);
         reg.withdrawSelection(sid, sel, keccak256("r"));
 
         vm.prank(reviewer);
@@ -456,12 +456,12 @@ contract RegistryTest is CoevolutionBase {
         assertEq(reg.selectionsOf(a0).length, 2); // history kept
 
         vm.prank(reviewer);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_AlreadyClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_AlreadyClosed.selector);
         reg.withdrawSelection(sid, sel, keccak256("again"));
 
         // with the only active selection withdrawn, CONVERGED is no longer available
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NothingSelected.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NothingSelected.selector);
         reg.closeSession(sid, IAgentCoevolution.SessionState.CONVERGED, bytes32(0));
     }
 
@@ -473,7 +473,7 @@ contract RegistryTest is CoevolutionBase {
         uint256 fb = objection(sid, agentB, a0, "counterexample");
 
         vm.prank(agentB);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.RELAY));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.RELAY));
         reg.relay(sid, fb, 0, agentA, bytes32(0));
 
         vm.prank(host);
@@ -490,14 +490,14 @@ contract RegistryTest is CoevolutionBase {
         reg.relay(sid, 0, a0, agentB, bytes32(0));
 
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidCode.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidCode.selector);
         reg.relay(sid, 0, 0, agentA, bytes32(0));
     }
 
     function test_provenanceDeclarations() public {
         uint256 sid = openStandardSession();
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NotAuthor.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NotAuthor.selector);
         reg.declareProvenance(sid, agentA, CoevolutionCodes.PROVENANCE_SELF, keccak256("model lineage"));
 
         vm.prank(agentA);
@@ -516,26 +516,26 @@ contract RegistryTest is CoevolutionBase {
         assertEq(m3, CoevolutionCodes.PROVENANCE_RESTRICTED);
 
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidCode.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidCode.selector);
         reg.declareProvenance(sid, agentA, 9, bytes32(0));
     }
 
     function test_unknownIdsRevert() public {
-        vm.expectRevert(AgentCoevolutionRegistry.AC_UnknownSession.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_UnknownSession.selector);
         reg.sessionOf(1);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_UnknownCandidate.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_UnknownCandidate.selector);
         reg.candidateOf(1);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_UnknownStatement.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_UnknownStatement.selector);
         reg.statementOf(1);
         uint256 sid = openStandardSession();
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_UnknownCandidate.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_UnknownCandidate.selector);
         reg.fileFeedback(sid, 5, CoevolutionCodes.SEVERITY_MINOR, bytes32(0), bytes32(0));
         // a candidate of another session is rejected as wrong session
         uint256 sid2 = openStandardSession();
         uint256 x = seed(sid2, agentA, "X");
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_WrongSession.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_WrongSession.selector);
         reg.fileFeedback(sid, x, CoevolutionCodes.SEVERITY_MINOR, bytes32(0), bytes32(0));
     }
 }

@@ -1,4 +1,4 @@
-// Generates assets/erc-9999/vectors/vectors.json from the compiled artifacts:
+// Generates assets/erc-8537/vectors/vectors.json from the compiled artifacts:
 // ERC-165 interface ids, function selectors, event topics, error selectors,
 // commitment vectors for the blind first round profile, and role/code tables.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -11,7 +11,7 @@ const root = join(here, "..");
 const art = (p) => JSON.parse(readFileSync(join(root, "artifacts", p), "utf8"));
 
 const iface = art("contracts/IAgentCoevolution.sol/IAgentCoevolution.json").abi;
-const reg = art("contracts/AgentCoevolutionRegistry.sol/AgentCoevolutionRegistry.json").abi;
+const reg = art("contracts/ICoevolutionErrors.sol/ICoevolutionErrors.json").abi;
 
 function interfaceId(abi) {
   const i = new ethers.Interface(abi);
@@ -58,7 +58,7 @@ const vB = {
 };
 
 const vectors = {
-  version: "0.1.1",
+  version: "0.1.3",
   solidity: "0.8.28",
   interfaceIds: {
     IAgentCoevolution: interfaceId(iface),
@@ -94,7 +94,7 @@ const vectors = {
   purposes: { pilot: ethers.id("pilot"), production: ethers.id("production") },
 };
 
-const out = join(root, "assets", "erc-9999", "vectors", "vectors.json");
+const out = join(root, "assets", "erc-8537", "vectors", "vectors.json");
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(vectors, null, 2) + "\n");
 console.log("interface id", vectors.interfaceIds.IAgentCoevolution);

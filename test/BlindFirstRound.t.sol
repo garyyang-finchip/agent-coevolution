@@ -2,7 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {CoevolutionBase} from "./Base.t.sol";
-import {AgentCoevolutionRegistry} from "../contracts/AgentCoevolutionRegistry.sol";
+import {ICoevolutionErrors} from "../contracts/ICoevolutionErrors.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
 
 /// @dev Blind first round profile: round-0 seeds go through commit and reveal.
@@ -24,11 +24,11 @@ contract BlindFirstRoundTest is CoevolutionBase {
     function test_config_validation() public {
         IAgentCoevolution.SessionConfig memory c = blindConfig();
         c.commitDeadline = uint48(vm.getBlockTimestamp()); // not in the future
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidConfig.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
         reg.openSession(c);
         c = blindConfig();
         c.revealDeadline = c.commitDeadline; // reveal must follow commit
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidConfig.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
         reg.openSession(c);
     }
 
@@ -41,7 +41,7 @@ contract BlindFirstRoundTest is CoevolutionBase {
 
         // plain seeds are blocked while the blind round is active
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_BlindRoundActive.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_BlindRoundActive.selector);
         reg.submitCandidate(sid, contentA, bytes32(0), IAgentCoevolution.Derivation.SEED, noParents, noInfluences);
 
         vm.prank(agentA);
@@ -54,34 +54,34 @@ contract BlindFirstRoundTest is CoevolutionBase {
 
         // one commitment per participant
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_AlreadyCommitted.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_AlreadyCommitted.selector);
         reg.commitSeed(sid, keccak256("again"));
 
         // no reveal before the commit window closes; no round advance either
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CommitWindowClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CommitWindowClosed.selector);
         reg.revealSeed(sid, contentA, saltA, bytes32(0));
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RevealsPending.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RevealsPending.selector);
         reg.advanceRound(sid);
 
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         // late commitments are refused
         vm.prank(stranger);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.PROPOSE));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.PROPOSE));
         reg.commitSeed(sid, keccak256("late"));
         vm.prank(host);
         reg.grantRoles(sid, stranger, CoevolutionRoles.PROPOSE);
         vm.prank(stranger);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CommitWindowClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CommitWindowClosed.selector);
         reg.commitSeed(sid, keccak256("late"));
 
         // wrong salt / wrong content do not open the commitment
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CommitmentMismatch.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CommitmentMismatch.selector);
         reg.revealSeed(sid, contentA, keccak256("wrong salt"), bytes32(0));
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CommitmentMismatch.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CommitmentMismatch.selector);
         reg.revealSeed(sid, keccak256("edited after seeing B"), saltA, bytes32(0));
 
         vm.prank(agentA);
@@ -93,12 +93,12 @@ contract BlindFirstRoundTest is CoevolutionBase {
         assertEq(uint8(st), uint8(IAgentCoevolution.CommitState.REVEALED));
 
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NothingToReveal.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NothingToReveal.selector);
         reg.revealSeed(sid, contentA, saltA, bytes32(0));
 
         // B has not revealed: the round cannot advance yet
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RevealsPending.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RevealsPending.selector);
         reg.advanceRound(sid);
 
         vm.prank(agentB);
@@ -111,7 +111,7 @@ contract BlindFirstRoundTest is CoevolutionBase {
         vm.prank(stranger);
         reg.submitCandidate(sid, keccak256("late joiner seed"), bytes32(0), IAgentCoevolution.Derivation.SEED, noParents, noInfluences);
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_BlindRoundActive.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_BlindRoundActive.selector);
         reg.commitSeed(sid, keccak256("x"));
     }
 
@@ -129,19 +129,19 @@ contract BlindFirstRoundTest is CoevolutionBase {
         reg.revealSeed(sid, contentA, saltA, bytes32(0));
 
         // B goes silent; before the reveal deadline nobody can forfeit it
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RevealWindowClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RevealWindowClosed.selector);
         reg.forfeitCommitment(sid, agentB);
 
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         vm.prank(agentB);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RevealWindowClosed.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RevealWindowClosed.selector);
         reg.revealSeed(sid, keccak256("B0"), keccak256("t"), bytes32(0));
 
         vm.prank(stranger); // anyone may record the forfeiture
         reg.forfeitCommitment(sid, agentB);
         (, IAgentCoevolution.CommitState st) = reg.commitmentOf(sid, agentB);
         assertEq(uint8(st), uint8(IAgentCoevolution.CommitState.FORFEITED));
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NothingToReveal.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NothingToReveal.selector);
         reg.forfeitCommitment(sid, agentB);
 
         vm.prank(host);
@@ -152,7 +152,7 @@ contract BlindFirstRoundTest is CoevolutionBase {
     function test_blind_advanceAfterDeadlineWithoutCommitments() public {
         uint256 sid = openStandardSession(blindConfig());
         vm.prank(host);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_RevealsPending.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_RevealsPending.selector);
         reg.advanceRound(sid);
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         vm.prank(host);
@@ -163,7 +163,7 @@ contract BlindFirstRoundTest is CoevolutionBase {
     function test_nonBlind_commitRefused() public {
         uint256 sid = openStandardSession();
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_BlindRoundActive.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_BlindRoundActive.selector);
         reg.commitSeed(sid, keccak256("c"));
     }
 
@@ -176,10 +176,10 @@ contract BlindFirstRoundTest is CoevolutionBase {
         reg.commitSeed(sid, commitmentFor(sid, agentA, content, salt));
         vm.warp(vm.getBlockTimestamp() + 1 hours);
         vm.prank(agentA);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_CommitmentMismatch.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_CommitmentMismatch.selector);
         reg.revealSeed(sid, content, otherSalt, bytes32(0));
         vm.prank(agentB); // another participant cannot open A's commitment
-        vm.expectRevert(AgentCoevolutionRegistry.AC_NothingToReveal.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_NothingToReveal.selector);
         reg.revealSeed(sid, content, salt, bytes32(0));
         vm.prank(agentA);
         uint256 id = reg.revealSeed(sid, content, salt, bytes32(0));

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the ethereum/ERCs filing package for Agent Coevolution.
 
-The repository keeps the proposal under the placeholder number 9999. This script
-produces the directory that goes onto the fork branch (ERCS/erc-N.md plus
-assets/erc-N/...), optionally renumbered and with the discussions-to URL set, and
-checks the package against the rules that have cost CI runs before:
+Builds the directory that goes onto the fork branch (ERCS/erc-N.md plus
+assets/erc-N/...) from the repository, optionally renumbered and with the
+discussions-to URL set, and checks the package against the rules that have cost
+CI runs before:
 
   * no non-ASCII prose in any packaged file (English only);
   * no proposal reference inside backticks (eipw markdown-no-backticks);
@@ -15,9 +15,9 @@ Usage:
   python3 scripts/make-filing-package.py [--number N] [--discussions-to URL]
                                          [--out ercs-pr-package] [--apply-repo]
 
---apply-repo additionally renumbers the repository itself (ERCS/erc-N.md,
-assets/erc-N/, README and docs references) so that a renumbering delta can be
-uploaded; it is only meaningful together with --number.
+Without --number the package keeps the repository's current number. With
+--number N --apply-repo the repository itself is renumbered as well (ERCS/,
+assets/, contracts, tests, README and docs references).
 """
 import argparse
 import hashlib
@@ -33,14 +33,21 @@ PACKAGE_MAP = [
     # (source in repo, destination inside assets/erc-N/)
     ("contracts/IAgentCoevolution.sol", "contracts/IAgentCoevolution.sol"),
     ("contracts/AgentCoevolutionRegistry.sol", "contracts/AgentCoevolutionRegistry.sol"),
+    ("contracts/CoevolutionStorage.sol", "contracts/CoevolutionStorage.sol"),
+    ("contracts/ICoevolutionErrors.sol", "contracts/ICoevolutionErrors.sol"),
+    ("contracts/modules/SessionModule.sol", "contracts/modules/SessionModule.sol"),
+    ("contracts/modules/CandidateModule.sol", "contracts/modules/CandidateModule.sol"),
+    ("contracts/modules/StatementModule.sol", "contracts/modules/StatementModule.sol"),
+    ("contracts/modules/ViewModule.sol", "contracts/modules/ViewModule.sol"),
     ("contracts/interfaces/IERC165.sol", "contracts/interfaces/IERC165.sol"),
     ("test/Base.t.sol", "test/Base.t.sol"),
     ("test/Registry.t.sol", "test/Registry.t.sol"),
     ("test/AcceptanceCases.t.sol", "test/AcceptanceCases.t.sol"),
     ("test/BlindFirstRound.t.sol", "test/BlindFirstRound.t.sol"),
-    ("assets/erc-9999/vectors/vectors.json", "vectors/vectors.json"),
-    ("assets/erc-9999/schemas/coevolution-material.schema.json", "schemas/coevolution-material.schema.json"),
-    ("assets/erc-9999/README.md", "README.md"),
+    ("test/Router.t.sol", "test/Router.t.sol"),
+    ("assets/erc-{N}/vectors/vectors.json", "vectors/vectors.json"),
+    ("assets/erc-{N}/schemas/coevolution-material.schema.json", "schemas/coevolution-material.schema.json"),
+    ("assets/erc-{N}/README.md", "README.md"),
 ]
 
 NON_ASCII = re.compile(r"[^\x00-\x7F]")
@@ -67,11 +74,21 @@ def write(path, text):
         f.write(text)
 
 
-def renumber_text(text, number):
-    text = re.sub(r"^eip: %s$" % PLACEHOLDER, "eip: %s" % number, text, flags=re.M)
-    text = text.replace("eip-%s" % PLACEHOLDER, "eip-%s" % number)
-    text = text.replace("erc-%s" % PLACEHOLDER, "erc-%s" % number)
-    text = text.replace("ERC-%s" % PLACEHOLDER, "ERC-%s" % number)
+def current_number():
+    """Number of the proposal file currently in ERCS/ (9999 before assignment)."""
+    names = [n for n in os.listdir(os.path.join(ROOT, "ERCS")) if re.match(r"^erc-\d+\.md$", n)]
+    if len(names) != 1:
+        raise SystemExit("expected exactly one ERCS/erc-N.md, found %s" % names)
+    return names[0][4:-3]
+
+
+def renumber_text(text, number, current):
+    if number == current:
+        return text
+    text = re.sub(r"^eip: %s$" % current, "eip: %s" % number, text, flags=re.M)
+    text = text.replace("eip-%s" % current, "eip-%s" % number)
+    text = text.replace("erc-%s" % current, "erc-%s" % number)
+    text = text.replace("ERC-%s" % current, "ERC-%s" % number)
     return text
 
 
@@ -99,38 +116,34 @@ def check_file(rel, text, number, errors):
         m = re.search(r"^discussions-to: (.*)$", text, flags=re.M)
         if not m or not re.match(r"^https://ethereum-magicians\.org/t/[^/]+/[0-9]+$", m.group(1)):
             errors.append("%s: discussions-to must be a Magicians topic URL ending in the numeric id (use --discussions-to)" % rel)
-        if "eip: %s" % PLACEHOLDER in text and number != PLACEHOLDER:
+        if re.search(r"^eip: %s$" % PLACEHOLDER, text, flags=re.M) and number != PLACEHOLDER:
             errors.append("%s: placeholder number still present" % rel)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--number", default=PLACEHOLDER)
+    ap.add_argument("--number", default=None)
     ap.add_argument("--discussions-to", default=None)
     ap.add_argument("--out", default="ercs-pr-package")
     ap.add_argument("--apply-repo", action="store_true")
     args = ap.parse_args()
-    number = str(int(args.number))
+    current = current_number()
+    number = str(int(args.number)) if args.number else current
 
     out = os.path.join(ROOT, args.out)
     if os.path.exists(out):
         shutil.rmtree(out)
 
-    erc_src = os.path.join(ROOT, "ERCS", "erc-%s.md" % PLACEHOLDER)
-    if not os.path.exists(erc_src):
-        erc_src = os.path.join(ROOT, "ERCS", "erc-%s.md" % number)
-    erc_text = renumber_text(read(erc_src), number)
+    erc_src = os.path.join(ROOT, "ERCS", "erc-%s.md" % current)
+    erc_text = renumber_text(read(erc_src), number, current)
     if args.discussions_to:
         erc_text = re.sub(r"^discussions-to: .*$", "discussions-to: %s" % args.discussions_to, erc_text, flags=re.M)
 
     files = {}
     files["ERCS/erc-%s.md" % number] = erc_text
     for src, dst in PACKAGE_MAP:
-        p = os.path.join(ROOT, src)
-        if not os.path.exists(p):
-            # tolerate an already renumbered repository
-            p = os.path.join(ROOT, src.replace("erc-%s" % PLACEHOLDER, "erc-%s" % number))
-        files["assets/erc-%s/%s" % (number, dst)] = renumber_text(read(p), number)
+        p = os.path.join(ROOT, src.replace("{N}", current))
+        files["assets/erc-%s/%s" % (number, dst)] = renumber_text(read(p), number, current)
 
     errors = []
     for rel, text in files.items():
@@ -146,25 +159,26 @@ def main():
     for line in manifest:
         print("  " + line)
 
-    if args.apply_repo and number != PLACEHOLDER:
+    if args.apply_repo and number != current:
         # renumber the repository in place
-        old_erc = os.path.join(ROOT, "ERCS", "erc-%s.md" % PLACEHOLDER)
-        if os.path.exists(old_erc):
-            write(os.path.join(ROOT, "ERCS", "erc-%s.md" % number), erc_text)
-            os.remove(old_erc)
-        old_assets = os.path.join(ROOT, "assets", "erc-%s" % PLACEHOLDER)
+        write(os.path.join(ROOT, "ERCS", "erc-%s.md" % number), erc_text)
+        os.remove(os.path.join(ROOT, "ERCS", "erc-%s.md" % current))
+        old_assets = os.path.join(ROOT, "assets", "erc-%s" % current)
         new_assets = os.path.join(ROOT, "assets", "erc-%s" % number)
-        if os.path.isdir(old_assets):
-            if os.path.exists(new_assets):
-                shutil.rmtree(new_assets)
-            shutil.move(old_assets, new_assets)
-        for rel in ["README.md", "docs/magicians-post.md", "docs/pr-description.md", "docs/filing-steps.md",
-                    "docs/design-notes.md", "docs/sepolia-runbook.md", "scripts/make-filing-package.py",
-                    "tools/vectors.mjs", "assets/erc-%s/README.md" % number, "assets/erc-%s/vectors/vectors.json" % number]:
+        if os.path.exists(new_assets):
+            shutil.rmtree(new_assets)
+        shutil.move(old_assets, new_assets)
+        rels = ["README.md", "docs/magicians-post.md", "docs/pr-description.md", "docs/filing-steps.md",
+                "docs/design-notes.md", "docs/sepolia-runbook.md", "tools/vectors.mjs",
+                "assets/erc-%s/README.md" % number, "assets/erc-%s/vectors/vectors.json" % number]
+        for d in ("contracts", "test"):
+            for dirpath, _, names in os.walk(os.path.join(ROOT, d)):
+                rels += [os.path.relpath(os.path.join(dirpath, n), ROOT) for n in names if n.endswith(".sol")]
+        for rel in rels:
             p = os.path.join(ROOT, rel)
             if os.path.exists(p):
-                write(p, renumber_text(read(p), number))
-        print("repository renumbered to ERC-%s" % number)
+                write(p, renumber_text(read(p), number, current))
+        print("repository renumbered from ERC-%s to ERC-%s" % (current, number))
 
     if errors:
         print("\nCHECKS FAILED:")

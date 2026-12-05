@@ -41,6 +41,8 @@ Public experiments on unguided multi-agent debate are mixed: weaker participants
 
 **Generation versus round.** Independent counters; late joiners can seed in later rounds; one round can produce several descendants.
 
+**Router and modules in the reference implementation.** On networks that price code deposit and new storage several times higher than mainnet, a single 16 KB registry needs more gas to deploy than one transaction may carry. The reference registry is therefore a small router over four modules (sessions, candidates, statements, views) that share one storage layout and run by delegatecall. The address, the state, the interface and the interface id are those of one registry; the module addresses are immutable.
+
 **Bounded traversal.** Lineage queries walk at most 128 nodes and return UNDETERMINABLE beyond that, so consumer contracts cannot be griefed by deep lineages.
 
 ## Alternatives considered and set aside

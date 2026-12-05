@@ -2,7 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {CoevolutionBase} from "./Base.t.sol";
-import {AgentCoevolutionRegistry} from "../contracts/AgentCoevolutionRegistry.sol";
+import {ICoevolutionErrors} from "../contracts/ICoevolutionErrors.sol";
 import {IAgentCoevolution, CoevolutionRoles, CoevolutionCodes} from "../contracts/IAgentCoevolution.sol";
 
 /// @dev The three acceptance cases fixed before the interface was converged.
@@ -171,11 +171,11 @@ contract AcceptanceCasesTest is CoevolutionBase {
         uint256 sid = openStandardSession(cfg);
         uint256 a0 = seed(sid, agentA, "A0");
         vm.prank(intake);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_IntakeOpen.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_IntakeOpen.selector);
         reg.postIntakeDigest(sid, a0, 0, bytes32(0));
         closeIntake(sid, a0);
         vm.prank(agentA);
-        vm.expectRevert(abi.encodeWithSelector(AgentCoevolutionRegistry.AC_NotAuthorised.selector, CoevolutionRoles.INTAKE));
+        vm.expectRevert(abi.encodeWithSelector(ICoevolutionErrors.AC_NotAuthorised.selector, CoevolutionRoles.INTAKE));
         reg.postIntakeDigest(sid, a0, 0, bytes32(0));
         vm.prank(intake);
         uint256 d = reg.postIntakeDigest(sid, a0, 0, bytes32(0));
@@ -186,7 +186,7 @@ contract AcceptanceCasesTest is CoevolutionBase {
         uint256 x = seed(sid2, agentA, "X");
         closeIntake(sid2, x);
         vm.prank(intake);
-        vm.expectRevert(AgentCoevolutionRegistry.AC_InvalidConfig.selector);
+        vm.expectRevert(ICoevolutionErrors.AC_InvalidConfig.selector);
         reg.postIntakeDigest(sid2, x, 0, bytes32(0));
     }
 

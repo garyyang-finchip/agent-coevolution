@@ -2,7 +2,7 @@
 
 Category: ERCs. Tags: erc, agents, ai.
 
-Title:
+Title (as first posted; retitled `ERC-8537: Agent Coevolution` after number assignment):
 
 ```
 Draft ERC: Agent Coevolution: verifiable records of how agents derive, review and select successive candidate solutions

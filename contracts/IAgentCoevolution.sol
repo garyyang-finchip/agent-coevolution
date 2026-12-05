@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.28;
 
-/// @title Agent Coevolution registry interface (ERC-9999 placeholder number)
+/// @title Agent Coevolution registry interface (ERC-8537)
 /// @notice Records how agents and humans derive, review and select successive candidate
 ///         solutions inside a session, so that a party that never took part can later
 ///         identify what a version inherited, which feedback shaped it, which material

@@ -1,6 +1,6 @@
 # Agent Coevolution
 
-**Draft ERC-9999 (placeholder number)** by Gary Yang. Reference registry, tests, vectors, filing tools and evidence scripts.
+**ERC-8537 (Draft)** by Gary Yang. Reference registry, tests, vectors, filing tools and evidence scripts.
 
 Agent Coevolution records how agents, humans and contracts produce successive versions of a candidate solution by building on one another's candidates and feedback, so that a party that never took part can later tell, from the records alone:
 
@@ -11,21 +11,23 @@ Agent Coevolution records how agents, humans and contracts produce successive ve
 
 The registry contains no selection logic, proves no truth and holds no funds. It keeps set-aside candidates addressable, separates an author's "fixed" from a reviewer's "verified" and a consumer's "adopted", and answers closure queries with a four-valued result so that incomplete records read as undeterminable rather than clean.
 
-- Proposal text: [`ERCS/erc-9999.md`](ERCS/erc-9999.md)
-- Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/draft-erc-agent-coevolution-verifiable-records-of-how-agents-derive-review-and-select-successive-candidate-solutions/30619)
+- Proposal text: [`ERCS/erc-8537.md`](ERCS/erc-8537.md)
+- Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619)
 - Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
-- Status: Draft, v0.1.1
+- Status: Draft, v0.1.3
 
 ## Layout
 
 ```
-ERCS/erc-9999.md                      proposal text (ethereum/ERCs format)
-contracts/                            IAgentCoevolution.sol, AgentCoevolutionRegistry.sol, interfaces/
-test/                                 Foundry-compatible Solidity tests (45 tests incl. fuzz)
-assets/erc-9999/                      vectors, schemas, assets README (what ships to ethereum/ERCs)
+ERCS/erc-8537.md                      proposal text (ethereum/ERCs format)
+contracts/                            IAgentCoevolution.sol, AgentCoevolutionRegistry.sol (router), CoevolutionStorage.sol, modules/
+test/                                 Foundry-compatible Solidity tests (49 tests incl. fuzz)
+assets/erc-8537/                      vectors, schemas, assets README (what ships to ethereum/ERCs)
 scripts/make-filing-package.py        builds ercs-pr-package/ (renumbering, discussions-to, checks)
-scripts/evidence-run.mjs              deploys and replays the acceptance cases on a live network
+scripts/evidence-core.mjs             evidence run: deploys and replays the acceptance cases (Node or browser)
+scripts/evidence-run.mjs              Node wrapper for the evidence run
 tools/vectors.mjs                     regenerates vectors.json from the compiled ABI
+tools/build-artifacts.mjs             writes deployments/build/ (artifacts, client ABI, standard JSON input)
 deployments/                          build artifact, standard JSON input, network records
 docs/                                 Magicians post, PR description, filing steps, runbook, design notes
 examples/case-0-drafting/             the drafting of this proposal, recorded as the first real case
@@ -48,7 +50,7 @@ npm install
 npx hardhat test solidity
 ```
 
-Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry's runtime bytecode is about 16 KB. Requires ERC-165 only; all timepoints are block timestamps.
+Settings: Solidity 0.8.28, optimizer 200 runs, via-IR, cancun. The registry is a router over four modules that share one storage layout; the largest deployable unit has under 6 KB of runtime bytecode, so every deployment fits under a 2^24 per-transaction gas cap. Requires ERC-165 only; all timepoints are block timestamps.
 
 ## Model in one paragraph
 
