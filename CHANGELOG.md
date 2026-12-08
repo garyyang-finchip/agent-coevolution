@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+Revision after review by Zealynx on Ethereum Magicians (topic 30619, reply 3), which reproduced two problems against 0.2.0.
+
+- Objection scope across sessions. An open objection no longer drops off when its candidate leaves the session and comes back. `_isDescendant` walks every in-registry parent edge, in any session; scope keeps the same-session condition on the two endpoints, so a candidate imported into another session and imported back, or recombined from another group's revision, inherits its ancestor's objections. `reviewClosureCheck` walks the same edges and counts only objections, and intake, of candidates in the queried session; candidates of other sessions are passed through. A carry still needs a direct same-session parent, so a candidate whose path leaves the session needs its own CLOSED review. Proposal text: the scope paragraph, `isDescendant`, step 1 of the closure check, a rationale paragraph and the round-trip test case.
+- Inspectable intake. `SessionConfig.minIntake` (seconds): `closeIntake` reverts with the new error `AC_IntakeTooEarly(earliest)` before `submittedAt + minIntake`, and `openSession` rejects a minimum above a non-zero `intakeWindow`. `closeIntake` files an INTAKE statement with the new code CLOSE (2) and returns its id; `IntakeClosed` names the caller and the statement; the new view `intakeClosedAt(candidateId)` returns when intake closed and by which statement (or the window's end with statement 0). Proposal text: config table, statement table, Intake section, a rationale paragraph and a security paragraph.
+- Interface: the `SessionConfig` tuple, `closeIntake`'s return value, the `IntakeClosed` event and `intakeClosedAt` change it; interface id `0x60892142` (was `0xeab0a16a`). Vectors 0.3.0 (interface id, selectors, event topic, the new error, the CLOSE code).
+- Tests: 56 (+5): `test_roundTrip_importBackKeepsTheObjection`, `test_roundTrip_recombinationFromAnotherGroupKeepsTheObjection`, `test_minIntake_closeWaitsAndIsFiledAsStatement`, `test_minIntake_cannotExceedWindow`, `test_intakeClosedAt_reportsWindowExpiry`.
+- Evidence run: every session sets a 60 s minimum intake and `closeIntake` waits for it; a round trip (sessions 8 and 9) replays the reported scenario on-chain; reader checks cover the intake close and the round trip. Case 4 material regenerated (the CLOSE statements shift statement identifiers).
+
 ## 0.2.0 (2026-12-05)
 
 Revision of the proposal after review of how the text carries its design origin.

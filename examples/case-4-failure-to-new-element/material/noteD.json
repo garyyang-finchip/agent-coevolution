@@ -12,13 +12,13 @@
       "why": "No parent checks a step's effect before recording it; the pilot failure showed a step recorded as finished whose effect was lost.",
       "origin": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
       "promptedBy": [
-        27,
-        30
+        35,
+        38
       ]
     }
   ],
   "answers": [
-    27,
-    30
+    35,
+    38
   ]
 }

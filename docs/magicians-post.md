@@ -84,3 +84,21 @@ In the PR (ethereum/ERCs#2307) and the repository:
 5. Case 0 corrected (the advisor is an agent). 51 tests. The vectors add a material hash (keccak256 of the JCS serialization of a derivation note).
 
 ---
+
+# Revision 0.3.0 (reply to Zealynx, reply 3 in topic 30619)
+
+Posted as a reply to reply 3; the Sepolia evidence for this revision is added to this same post by editing it.
+
+---
+
+**Revision 0.3.0**
+
+Both reproduced against 7b35de0 and fixed, in ethereum/ERCs#2307 and the repository.
+
+1. **Objection scope across sessions.** The text gives an objection every same-session descendant through in-registry parents without restricting the path between them; the reference implementation restricted the path, which was the bug. `_isDescendant` now walks every in-registry edge, and `reviewClosureCheck` walks the same edges and counts only the objections, and the intake, of candidates in the queried session, so another group's objections never leak in. After S -> S2 -> S, `objectionStatus(D, F)` = OPEN and `reviewClosureCheck(D)` = UNSATISFIED (1) until F is reviewed on D. A carry still needs a direct same-session parent, so the returning version needs its own CLOSED review. The Specification now states that the path may pass through other sessions; regression tests cover the import round trip with the same `contentHash` and the RECOMBINATION variant.
+2. **Intake.** `SessionConfig.minIntake`: `closeIntake` reverts with `AC_IntakeTooEarly(earliest)` before `submittedAt + minIntake`, so a material objection filed in that period cannot be front-run, and the minimum is readable from `sessionOf`. The close is filed as an INTAKE statement with code CLOSE, `IntakeClosed` names the caller and the statement, and `intakeClosedAt(candidateId)` returns when, and by which statement, intake closed (or the end of the window). A new security paragraph notes that after the minimum a close can still be ordered ahead of a pending objection, so consumers should require a minimum they consider adequate and check the close.
+3. Interface id `0x60892142` (was `0xeab0a16a`); 56 tests; vectors 0.3.0. The Sepolia deployment is redone with this revision, with the round trip as an on-chain case; the evidence will be added to this post.
+
+Thanks to @Zealynx for both reports, which are acknowledged in the repository.
+
+---

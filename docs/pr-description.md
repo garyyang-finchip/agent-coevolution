@@ -15,7 +15,7 @@ This PR adds **Agent Coevolution**, a Standards Track ERC defining a registry mo
 A party that did not take part can determine from the records alone what a version inherited, which feedback shaped it, which material objections are still open on it, and who selected it for what purpose under which objective version. The registry contains no selection logic, proves no truth and holds no funds.
 
 - Discussion: https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619
-- Reference implementation and tests: `assets/erc-8537/` (Solidity 0.8.28, 51 Foundry-compatible tests including a fuzz test; `IAgentCoevolution` interface id `0xeab0a16a`)
+- Reference implementation and tests: `assets/erc-8537/` (Solidity 0.8.28, 56 Foundry-compatible tests including a fuzz test; `IAgentCoevolution` interface id `0x60892142`)
 - Requires: ERC-165
 
 Companion repository: https://github.com/garyyang-finchip/agent-coevolution

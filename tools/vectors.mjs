@@ -75,7 +75,7 @@ const note = {
 };
 
 const vectors = {
-  version: "0.2.0",
+  version: "0.3.0",
   solidity: "0.8.28",
   interfaceIds: {
     IAgentCoevolution: interfaceId(iface),
@@ -91,7 +91,7 @@ const vectors = {
     REVIEW: { CLOSED: 1, OPEN: 2, UNDETERMINABLE: 3, CARRIED: 4 },
     SELECTION: { SELECTED: 1, CONDITIONAL: 2, DEFERRED: 3, NOT_SELECTED: 4, WITHDRAWN: 5 },
     OUTCOME: { SUCCESS: 1, FAILURE: 2, INCONCLUSIVE: 3 },
-    INTAKE: { DIGEST: 1 },
+    INTAKE: { DIGEST: 1, CLOSE: 2 },
     PROVENANCE: { SELF: 1, THIRD_PARTY: 2, RESTRICTED: 3, UNKNOWN: 4 },
   },
   enums: {

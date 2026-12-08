@@ -1,12 +1,12 @@
 # Sepolia evidence runbook
 
-The evidence run deploys the reference registry (four modules, then the router) and replays, on a live network, the four acceptance cases and a blind first round that the test suite pins. It then reads the records back through a provider with no role, as a hand-over party would.
+The evidence run deploys the reference registry (four modules, then the router) and replays, on a live network, the four acceptance cases, a blind first round and an objection's round trip through another session, all of which the test suite pins. It then reads the records back through a provider with no role, as a hand-over party would.
 
 The logic lives in `scripts/evidence-core.mjs`, which depends only on the ethers object it is given. It runs in Node through `scripts/evidence-run.mjs`, or in a browser page through `scripts/evidence-browser.js`.
 
 ## Gas on Sepolia
 
-Sepolia currently prices code deposit and new storage several times higher than mainnet and caps a transaction at 16,777,216 gas. The single-contract registry of v0.1.2 estimated at 25.0 M gas to deploy, which is why v0.1.3 splits it into modules. The runner takes every gas limit from a live `eth_estimateGas` plus 20 percent (capped below 2^24) and sets the priority fee to the node's suggestion with a floor of 0.01 gwei. Fund the deployer with 0.1 Sepolia ETH; actor accounts are derived from the deployer key and topped up on demand. The blind first round waits for real time (600 s commit window, 600 s reveal window). The run of 2026-12-05 used 80.3 M gas in total, 0.00084 ETH in fees at about 0.0105 gwei; the largest single transaction was the StatementModule deployment at 9.3 M gas (`docs/sepolia-evidence.md`).
+Sepolia currently prices code deposit and new storage several times higher than mainnet and caps a transaction at 16,777,216 gas. The single-contract registry of v0.1.2 estimated at 25.0 M gas to deploy, which is why v0.1.3 splits it into modules. The runner takes every gas limit from a live `eth_estimateGas` plus 20 percent (capped below 2^24) and sets the priority fee to the node's suggestion with a floor of 0.01 gwei. Fund the deployer with 0.1 Sepolia ETH; actor accounts are derived from the deployer key and topped up on demand. The blind first round waits for real time (600 s commit window, 600 s reveal window), and every session sets a 60 s minimum intake, so each `closeIntake` waits until 60 s after the candidate's submission. The run of 2026-12-05 used 80.3 M gas in total, 0.00084 ETH in fees at about 0.0105 gwei; the largest single transaction was the StatementModule deployment at 9.3 M gas (`docs/sepolia-evidence.md`).
 
 Public endpoints balance requests over several nodes, and a node one block behind can reject a gas estimate whose preconditions were mined a block earlier. The runner retries such an estimate after the next block (nothing is sent by a rejected estimate) and waits two blocks before the reader checks.
 
@@ -49,7 +49,11 @@ node scripts/evidence-run.mjs --network local
 | `selectionsFor(S6, pilot)` | C SELECTED, its withdrawal, D SELECTED |
 | D's note hash | equals the hash of `material/noteD.json`, whose part from `new` names the host and the two statements |
 | `sessionOf(S7).round` | 1 after both reveals |
-| `supportsInterface(0xeab0a16a)` | true |
+| `intakeClosedAt(S1 C2)` | a time at least `minIntake` (60 s) after C2's submission, and an INTAKE statement with code CLOSE filed by the host |
+| `objectionStatus(S8 Y, F)` before the review | OPEN: Y returned to S8 through S9 and descends from X |
+| `reviewClosureCheck(S8 Y)` | UNSATISFIED (1) before the review of F on Y, SATISFIED after it; X stays UNSATISFIED (1) |
+| `objectionStatus(S8 Y, F2)` | NOT_APPLICABLE: F2 was raised in S9 |
+| `supportsInterface(0x60892142)` | true |
 
 For case 4, `tools/case4-path.mjs` reads the path back from the chain as a party with no role and checks every hash against `examples/case-4-failure-to-new-element/material/`, which the Node runner writes from the run.
 

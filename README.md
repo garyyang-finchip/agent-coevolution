@@ -14,7 +14,7 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 - Proposal text: [`ERCS/erc-8537.md`](ERCS/erc-8537.md)
 - Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619)
 - Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
-- Status: Draft, v0.2.0
+- Status: Draft, v0.3.0
 - Sepolia: see [Sepolia deployment](#sepolia-deployment)
 
 ## Layout
@@ -22,7 +22,7 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 ```
 ERCS/erc-8537.md                      proposal text (ethereum/ERCs format)
 contracts/                            IAgentCoevolution.sol, AgentCoevolutionRegistry.sol (router), CoevolutionStorage.sol, modules/
-test/                                 Foundry-compatible Solidity tests (51 tests incl. fuzz)
+test/                                 Foundry-compatible Solidity tests (56 tests incl. fuzz)
 assets/erc-8537/                      vectors, schemas, assets README (what ships to ethereum/ERCs)
 scripts/make-filing-package.py        builds ercs-pr-package/ (renumbering, discussions-to, checks)
 scripts/evidence-core.mjs             evidence run: deploys and replays the acceptance cases (Node or browser)
@@ -68,13 +68,13 @@ Two agents draft independently (optionally through the blind first round profile
 
 ## Evidence run
 
-`scripts/evidence-run.mjs` deploys the registry and replays the four acceptance cases and a blind first round (about 120 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
+`scripts/evidence-run.mjs` deploys the registry and replays the four acceptance cases, a blind first round and an objection's round trip through another session (about 135 transactions), then reads the records back as a party with no role and writes `deployments/<network>.json`. See `docs/sepolia-runbook.md`.
 
 The tests and the evidence run show that the records and queries behave as specified. They do not measure whether multi-agent coevolution produces better solutions than a single agent; such a claim needs its own benchmark, controls and results.
 
 ## Sepolia deployment
 
-The deployment below runs the v0.1.3 code (before the distinct-parent check of v0.2.0); the v0.2.0 run, with case 4, follows.
+The deployment below runs the v0.1.3 code (interface id `0xeab0a16a`). Revision 0.3.0 changes the interface; its deployment, with case 4 and the round trip, replaces this one.
 
 | Contract | Address |
 |---|---|
@@ -89,6 +89,10 @@ All five are verified on Sourcify (exact match). The evidence run (100 transacti
 ## Related proposals
 
 ERC-8489 (information flow), ERC-8436 (collective decisions), ERC-8447 (swarms), ERC-8414 (task tenders), ERC-8490 (self-maintenance records), ERC-8471 (dispute resolution), ERC-8004 (agent identity), ERC-8033 (council oracles), ERC-5521 / ERC-8034 (reference graphs). The proposal text explains the boundary with each.
+
+## Acknowledgements
+
+Zealynx reviewed revision 0.2.0 on Ethereum Magicians and reproduced the cross-session scope gap and the instant intake close fixed in 0.3.0.
 
 ## License
 

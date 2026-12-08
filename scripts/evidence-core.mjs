@@ -1,8 +1,8 @@
 // Agent Coevolution: reference evidence run, environment-independent core.
 //
 // Deploys the reference registry (four modules and the router) and replays the four
-// acceptance cases plus a blind first round, then reads the records back as a party with
-// no role. Runs unchanged in Node (scripts/evidence-run.mjs) and in a browser page; it
+// acceptance cases, a blind first round and an objection's round trip through another
+// session, then reads the records back as a party with no role. Runs unchanged in Node (scripts/evidence-run.mjs) and in a browser page; it
 // uses only the ethers object it is given and returns the records instead of writing them.
 //
 // runEvidence({ ethers, provider, deployerKey, artifacts, case4Template, network, local,
@@ -71,6 +71,7 @@ async function ensureFunded(signer) {
 // reject a gas estimate whose preconditions were mined a block earlier. Such a failure sends
 // nothing; reset the signer's nonce counter, wait for the next block and try again.
 async function nextBlock() {
+  if (LOCAL) return provider.send("evm_mine", []);
   const start = await provider.getBlockNumber();
   while ((await provider.getBlockNumber()) <= start) await new Promise((r) => setTimeout(r, 4000));
 }
@@ -167,8 +168,8 @@ if (opts.registry) {
   for (const m of ["SessionModule", "CandidateModule", "StatementModule", "ViewModule"]) modules.push(await deploy(m));
   registry = new ethers.Contract(await deploy("AgentCoevolutionRegistry", modules), artifacts.abi, deployer);
 }
-record.contracts.AgentCoevolutionRegistry.interfaceId = "0xeab0a16a";
-record.contracts.AgentCoevolutionRegistry.supportsInterface = await registry.supportsInterface("0xeab0a16a");
+record.contracts.AgentCoevolutionRegistry.interfaceId = "0x60892142";
+record.contracts.AgentCoevolutionRegistry.supportsInterface = await registry.supportsInterface("0x60892142");
 const as = (w) => registry.connect(w);
 
 const ROLE = { HOST: 1, PROPOSE: 2, REVIEW: 4, SELECT: 8, INTAKE: 16, OBJECTIVE: 32, RELAY: 64 };
@@ -183,6 +184,19 @@ const CHECK = ["UNDETERMINABLE", "SATISFIED", "UNSATISFIED", "NOT_APPLICABLE"];
 const OBJ = ["NOT_APPLICABLE", "OPEN", "CLOSED", "CARRIED", "UNDETERMINED"];
 const PURPOSE = { pilot: id("pilot"), production: id("production") };
 
+// Every session sets a minimum intake period; closeIntake waits for it.
+const MIN_INTAKE = 60;
+async function closeIntakeOf(label, sid, cid) {
+  let submittedAt = 0;
+  for (let i = 0; i < 6 && submittedAt === 0; i++) {
+    try { submittedAt = Number((await registry.candidateOf(cid)).submittedAt); } catch { submittedAt = 0; }
+    if (submittedAt === 0) await nextBlock(); // a lagging node may not see the candidate yet
+  }
+  if (submittedAt === 0) throw new Error(`candidate ${cid} not visible`);
+  await warpTo(submittedAt + MIN_INTAKE);
+  return send(label, host, () => as(host).closeIntake(sid, cid));
+}
+
 function config(overrides = {}) {
   return {
     charterHash: id("charter: two agents, one human host, cross-review in rounds 1-2"),
@@ -191,6 +205,7 @@ function config(overrides = {}) {
     carryMode: 1, // EXPLICIT
     maxRounds: 4,
     intakeWindow: 0,
+    minIntake: MIN_INTAKE,
     openProposals: false,
     openFeedback: false,
     authorMaySelect: false,
@@ -250,8 +265,8 @@ async function groupUpToObjection(label, sid) {
   const c = await submit(`${label}: C recombination`, actors.agentA, sid, `${label} C merged manual`, "constraints from A0, recovery steps from B0", D.RECOMBINATION, [P(sid, a0), P(sid, b0)], []);
   const fb = await stmt(`${label}: material objection on C`, actors.reviewer, () =>
     as(actors.reviewer).fileFeedback(sid, c, SEV.MATERIAL, id("after resume from interruption, does the report mark unfinished actions as finished?"), B32));
-  await send(`${label}: closeIntake A0`, host, () => as(host).closeIntake(sid, a0));
-  await send(`${label}: closeIntake B0`, host, () => as(host).closeIntake(sid, b0));
+  await closeIntakeOf(`${label}: closeIntake A0`, sid, a0);
+  await closeIntakeOf(`${label}: closeIntake B0`, sid, b0);
   return { a0, b0, c, fb };
 }
 
@@ -262,8 +277,9 @@ const g1resp = await stmt("S1: author responds ADOPTED", actors.agentA, () => as
 const g1c2 = await submit("S1: C2 revision (influence: objection)", actors.agentA, s1, "S1 C2 merged manual, resume fixed", "resume path rewritten", D.REVISION, [P(s1, g1.c)], [g1.fb]);
 const g1run = await stmt("S1: outcome: rerun under interruption passes", actors.agentA, () => as(actors.agentA).reportOutcome(s1, g1c2, 0, OUT.SUCCESS, id("rerun under interruption: pass"), id("run log")));
 const g1rev = await stmt("S1: reviewer closes objection on C2", actors.reviewer, () => as(actors.reviewer).review(s1, g1c2, g1.fb, REV.CLOSED, id("verified on C2"), ethers.zeroPadValue(ethers.toBeHex(g1run), 32)));
-await send("S1: closeIntake C", host, () => as(host).closeIntake(s1, g1.c));
-await send("S1: closeIntake C2", host, () => as(host).closeIntake(s1, g1c2));
+await closeIntakeOf("S1: closeIntake C", s1, g1.c);
+const closeC2rc = await closeIntakeOf("S1: closeIntake C2", s1, g1c2);
+const closeC2 = eventArg(closeC2rc, iface, "IntakeClosed", "statementId");
 const g1sel = [];
 for (const w of [actors.reviewer, actors.selector2, actors.selector3]) {
   g1sel.push(await stmt(`S1: select C2 for pilot`, w, () => as(w).select(s1, g1c2, PURPOSE.pilot, SEL.SELECTED, id("criteria: pilot"), id("evidence"), B32)));
@@ -275,7 +291,7 @@ log("\nCase 1, group 2: deferred, approved anyway");
 const s2 = await openSession("S2", config());
 const g2 = await groupUpToObjection("S2", s2);
 const g2resp = await stmt("S2: author responds DEFERRED", actors.agentA, () => as(actors.agentA).respond(s2, g2.fb, RESP.DEFERRED, id("next round"), B32));
-await send("S2: closeIntake C", host, () => as(host).closeIntake(s2, g2.c));
+await closeIntakeOf("S2: closeIntake C", s2, g2.c);
 const g2sel = [];
 for (const w of [actors.reviewer, actors.selector2, actors.selector3]) {
   g2sel.push(await stmt(`S2: select C for pilot`, w, () => as(w).select(s2, g2.c, PURPOSE.pilot, SEL.SELECTED, id("criteria: pilot"), id("evidence"), B32)));
@@ -287,7 +303,7 @@ record.sessions.S2 = { sessionId: s2.toString(), ...Object.fromEntries(Object.en
 log("\nCase 2: one result, two purposes");
 const s3 = await openSession("S3", config());
 const c3 = await submit("S3: C seed", actors.agentA, s3, "S3 C manual", "", D.SEED, [], []);
-await send("S3: closeIntake C", host, () => as(host).closeIntake(s3, c3));
+await closeIntakeOf("S3: closeIntake C", s3, c3);
 const pilotSel = await stmt("S3: select C for pilot", actors.reviewer, () => as(actors.reviewer).select(s3, c3, PURPOSE.pilot, SEL.SELECTED, id("criteria: pilot"), id("evidence"), B32));
 const condHash = id("production requires a fresh-machine run by an external operator");
 const prodCond = await stmt("S3: select C for production CONDITIONAL", actors.reviewer, () => as(actors.reviewer).select(s3, c3, PURPOSE.production, SEL.CONDITIONAL, id("criteria: production"), id("evidence"), condHash));
@@ -386,6 +402,28 @@ record.sessions.S7 = {
   salts: { agentA: seedA.salt, agentB: seedB.salt },
 };
 
+// ---------------------------------------------------------------- round trip
+log("\nObjection scope across sessions: a round trip");
+const s8rc = await send("S8: openSession", host, () => as(host).openSession(config({ objectiveHash: id("objective v1: round trip") })));
+const s8 = eventArg(s8rc, iface, "SessionOpened", "sessionId");
+await send("S8: grant agentA PROPOSE", host, () => as(host).grantRoles(s8, actors.agentA.address, ROLE.PROPOSE));
+await send("S8: grant reviewer REVIEW", host, () => as(host).grantRoles(s8, actors.reviewer.address, ROLE.REVIEW));
+const x8 = await submit("S8: X seed", actors.agentA, s8, "S8 X", null, D.SEED, [], []);
+const f8 = await stmt("S8: MATERIAL objection F on X", actors.reviewer, () => as(actors.reviewer).fileFeedback(s8, x8, SEV.MATERIAL, id("F: X reports unfinished steps as finished"), B32));
+await closeIntakeOf("S8: closeIntake X", s8, x8);
+const s9rc = await send("S9: agentA opens a session of its own", actors.agentA, () => as(actors.agentA).openSession(config({ objectiveHash: id("objective v1: elsewhere") })));
+const s9 = eventArg(s9rc, iface, "SessionOpened", "sessionId");
+const away9 = await submit("S9: import X", actors.agentA, s9, "S8 X", null, D.IMPORT, [P(s8, x8)], []);
+const f9 = await stmt("S9: MATERIAL objection F2 on the import", actors.agentA, () => as(actors.agentA).fileFeedback(s9, away9, SEV.MATERIAL, id("F2: raised in S9"), B32));
+const y8 = await submit("S8: import it back as Y (same content)", actors.agentA, s8, "S8 X", null, D.IMPORT, [P(s9, away9)], []);
+await closeIntakeOf("S8: closeIntake Y", s8, y8);
+if (!LOCAL) await nextBlock();
+const rtBefore = await registry.reviewClosureCheck(y8);
+const objBefore = await registry.objectionStatus(y8, f8);
+const rv8 = await stmt("S8: review CLOSED (F on Y)", actors.reviewer, () => as(actors.reviewer).review(s8, y8, f8, REV.CLOSED, id("re-verified on Y"), B32));
+record.sessions.S8 = { sessionId: s8.toString(), x: x8.toString(), objection: f8.toString(), y: y8.toString(), review: rv8.toString() };
+record.sessions.S9 = { sessionId: s9.toString(), import: away9.toString(), objection: f9.toString() };
+
 // ---------------------------------------------------------------- cell D reads
 log("\nCell D (never took part) reads the records");
 if (!LOCAL) { await nextBlock(); await nextBlock(); } // let every node behind the endpoint catch up
@@ -438,6 +476,33 @@ record.checks.case4_material = {
 };
 log(`  case 4 D: ${record.checks.case4_D.derivation} of ${JSON.stringify(record.checks.case4_D.parents.map((x) => x.candidateId))}, generation ${record.checks.case4_D.generation}, influences ${JSON.stringify(record.checks.case4_D.influences)}`);
 log(`  case 4 pilot selections: ${JSON.stringify(record.checks.case4_pilot)}; note matches material: ${record.checks.case4_material.noteD_matches}`);
+const [c2At, c2Close] = await ro.intakeClosedAt(g1c2);
+const c2Stmt = await ro.statementOf(c2Close);
+record.checks.intake_S1_C2 = {
+  minIntake: (await ro.sessionOf(s1)).config.minIntake.toString(),
+  submittedAt: (await ro.candidateOf(g1c2)).submittedAt.toString(),
+  closedAt: c2At.toString(),
+  closeStatement: c2Close.toString(),
+  closeKind: ["NONE", "FACT", "OBJECTIVE", "FEEDBACK", "RESPONSE", "REVIEW", "SELECTION", "OUTCOME", "RELAY", "INTAKE", "CLOSURE"][Number(c2Stmt.kind)],
+  closeCode: Number(c2Stmt.code),
+  closedBy: c2Stmt.filer,
+  closeMatchesEvent: c2Close === closeC2,
+};
+const [descXY, detXY] = await ro.isDescendant(x8, y8);
+const [rtAfter, rtAfterOpen] = await ro.reviewClosureCheck(y8);
+const [xCheck, xOpen] = await ro.reviewClosureCheck(x8);
+record.checks.roundTrip = {
+  isDescendant_X_Y: [descXY, detXY],
+  objectionOnY_beforeReview: OBJ[Number(objBefore)],
+  objectionOnY: OBJ[Number(await ro.objectionStatus(y8, f8))],
+  objectionFromS9OnY: OBJ[Number(await ro.objectionStatus(y8, f9))],
+  objectionOnImportInS9: OBJ[Number(await ro.objectionStatus(away9, f8))],
+  Y_beforeReview: { result: CHECK[Number(rtBefore[0])], openObjections: rtBefore[1].toString() },
+  Y_afterReview: { result: CHECK[Number(rtAfter)], openObjections: rtAfterOpen.toString() },
+  X: { result: CHECK[Number(xCheck)], openObjections: xOpen.toString() },
+};
+log(`  intake of S1 C2: min ${record.checks.intake_S1_C2.minIntake} s, open ${Number(c2At) - Number(record.checks.intake_S1_C2.submittedAt)} s, closed by statement ${c2Close} (INTAKE code ${record.checks.intake_S1_C2.closeCode})`);
+log(`  round trip: Y ${record.checks.roundTrip.objectionOnY} for F, check before review ${JSON.stringify(record.checks.roundTrip.Y_beforeReview)}, after ${JSON.stringify(record.checks.roundTrip.Y_afterReview)}; X ${JSON.stringify(record.checks.roundTrip.X)}`);
 record.checks.blind_round = (await ro.sessionOf(s7)).round.toString();
 log(`  case 2 production selections: ${JSON.stringify(record.checks.case2_production)}`);
 log(`  case 3 D parents: ${JSON.stringify(record.checks.case3_D_parents)}`);

@@ -2,7 +2,7 @@
 // deployedBytecode, compiler settings), the client ABI used by scripts and browsers
 // (IAgentCoevolution + router functions + errors), and the standard JSON compiler input
 // for source verification. Run after `npx hardhat build`.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,8 +39,11 @@ writeFileSync(join(out, "client-abi.json"), JSON.stringify({ abi }, null, 1) + "
 console.log(`client-abi.json            ${abi.length} entries`);
 
 // standard JSON input covering the contracts only
-const dir = join(root, "artifacts", "build-info");
-const info = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.includes("output")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((b) => Object.keys(b.input.sources).some((k) => k.includes("AgentCoevolutionRegistry")));
+// Taken from the build that produced the deployable artifacts (their buildInfoId), so that
+// the input always matches the bytecode above even when older builds are still on disk.
+const ids = new Set(Object.values(deployables).map((p) => art(p).buildInfoId));
+if (ids.size !== 1) throw new Error(`deployables come from different builds: ${[...ids].join(", ")}`);
+const info = JSON.parse(readFileSync(join(root, "artifacts", "build-info", `${[...ids][0]}.json`), "utf8"));
 const input = info.input;
 input.sources = Object.fromEntries(Object.entries(input.sources).filter(([k]) => k.includes("/contracts/")));
 writeFileSync(join(out, "standard-json-input.json"), JSON.stringify(input, null, 1) + "\n");

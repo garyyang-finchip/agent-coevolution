@@ -84,10 +84,22 @@
      "type": "uint256"
     },
     {
+     "indexed": true,
+     "internalType": "address",
+     "name": "by",
+     "type": "address"
+    },
+    {
      "indexed": false,
      "internalType": "uint48",
      "name": "at",
      "type": "uint48"
+    },
+    {
+     "indexed": false,
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
     }
    ],
    "name": "IntakeClosed",
@@ -451,7 +463,13 @@
     }
    ],
    "name": "closeIntake",
-   "outputs": [],
+   "outputs": [
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
    "stateMutability": "nonpayable",
    "type": "function"
   },
@@ -666,6 +684,30 @@
      "type": "uint256"
     }
    ],
+   "name": "intakeClosedAt",
+   "outputs": [
+    {
+     "internalType": "uint48",
+     "name": "at",
+     "type": "uint48"
+    },
+    {
+     "internalType": "uint256",
+     "name": "statementId",
+     "type": "uint256"
+    }
+   ],
+   "stateMutability": "view",
+   "type": "function"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint256",
+     "name": "candidateId",
+     "type": "uint256"
+    }
+   ],
    "name": "intakeStatus",
    "outputs": [
     {
@@ -829,6 +871,11 @@
       {
        "internalType": "uint48",
        "name": "intakeWindow",
+       "type": "uint48"
+      },
+      {
+       "internalType": "uint48",
+       "name": "minIntake",
        "type": "uint48"
       },
       {
@@ -1390,6 +1437,11 @@
          "type": "uint48"
         },
         {
+         "internalType": "uint48",
+         "name": "minIntake",
+         "type": "uint48"
+        },
+        {
          "internalType": "bool",
          "name": "openProposals",
          "type": "bool"
@@ -1721,6 +1773,17 @@
   {
    "inputs": [],
    "name": "AC_IntakeOpen",
+   "type": "error"
+  },
+  {
+   "inputs": [
+    {
+     "internalType": "uint48",
+     "name": "earliest",
+     "type": "uint48"
+    }
+   ],
+   "name": "AC_IntakeTooEarly",
    "type": "error"
   },
   {
