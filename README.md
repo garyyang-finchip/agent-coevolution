@@ -14,7 +14,7 @@ The registry contains no selection logic, proves no truth and holds no funds. It
 - Proposal text: [`ERCS/erc-8537.md`](ERCS/erc-8537.md)
 - Discussion: [Ethereum Magicians, topic 30619](https://ethereum-magicians.org/t/erc-8537-agent-coevolution/30619)
 - Pull request: [ethereum/ERCs#2307](https://github.com/ethereum/ERCs/pull/2307)
-- Status: Draft, v0.3.0
+- Status: Draft, v0.3.1
 - Sepolia: see [Sepolia deployment](#sepolia-deployment)
 
 ## Layout
@@ -74,17 +74,17 @@ The tests and the evidence run show that the records and queries behave as speci
 
 ## Sepolia deployment
 
-The deployment below runs the v0.1.3 code (interface id `0xeab0a16a`). Revision 0.3.0 changes the interface; its deployment, with case 4 and the round trip, replaces this one.
+Revision 0.3.0 (interface id `0x60892142`):
 
 | Contract | Address |
 |---|---|
-| AgentCoevolutionRegistry (router) | [`0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF`](https://sepolia.etherscan.io/address/0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF) |
-| SessionModule | [`0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4`](https://sepolia.etherscan.io/address/0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4) |
-| CandidateModule | [`0xB0A2aACd5B51C6881E7ECF6520e337afaf728674`](https://sepolia.etherscan.io/address/0xB0A2aACd5B51C6881E7ECF6520e337afaf728674) |
-| StatementModule | [`0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b`](https://sepolia.etherscan.io/address/0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b) |
-| ViewModule | [`0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910`](https://sepolia.etherscan.io/address/0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910) |
+| AgentCoevolutionRegistry (router) | [`0xE42794EdD1E30497f98d803fCb55Ae3CEc0726B1`](https://sepolia.etherscan.io/address/0xE42794EdD1E30497f98d803fCb55Ae3CEc0726B1) |
+| SessionModule | [`0x462414D6eA44c65D4F8b03f703333bb01cF08443`](https://sepolia.etherscan.io/address/0x462414D6eA44c65D4F8b03f703333bb01cF08443) |
+| CandidateModule | [`0x417384CAE052F0568C433Ee1cdf53270923fb34f`](https://sepolia.etherscan.io/address/0x417384CAE052F0568C433Ee1cdf53270923fb34f) |
+| StatementModule | [`0x119843211FEEff3E75b5e4a0705f2a51975A13f5`](https://sepolia.etherscan.io/address/0x119843211FEEff3E75b5e4a0705f2a51975A13f5) |
+| ViewModule | [`0x2626191c69a293965177F3e9a3aFe0249FDe6afc`](https://sepolia.etherscan.io/address/0x2626191c69a293965177F3e9a3aFe0249FDe6afc) |
 
-All five are verified on Sourcify (exact match). The evidence run (100 transactions, blocks 12274967 to 12275178, all successful) replayed the three acceptance cases and a blind first round; every reader result matches the tests. Details: [`docs/sepolia-evidence.md`](docs/sepolia-evidence.md); records: [`deployments/sepolia.json`](deployments/sepolia.json), [`deployments/sepolia.transactions.json`](deployments/sepolia.transactions.json).
+All five are verified on Sourcify (exact match). The evidence run (123 transactions, blocks 12296211 to 12296376, all successful) replayed the four acceptance cases, a blind first round and an objection's round trip through another session; every reader result matches the tests. Details: [`docs/sepolia-evidence.md`](docs/sepolia-evidence.md); records: [`deployments/sepolia.json`](deployments/sepolia.json), [`deployments/sepolia.transactions.json`](deployments/sepolia.transactions.json). The earlier deployment of revision 0.1.3 (router `0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF`) is recorded in `deployments/sepolia-v0.1.3.json`.
 
 ## Related proposals
 

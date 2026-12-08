@@ -1,41 +1,43 @@
 {
   "network": "sepolia",
   "chainId": 11155111,
+  "revision": "0.3.0",
   "deployer": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
-  "startedAt": "2026-12-05T08:51:00.000Z",
-  "finishedAt": "2026-12-05T09:37:12.000Z",
+  "startedAt": "2026-12-08T15:17:36.000Z",
+  "finishedAt": "2026-12-08T15:52:48.000Z",
   "contracts": {
     "SessionModule": {
-      "address": "0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4",
-      "block": 12274974,
-      "gasUsed": "7496106",
-      "tx": "0x19a070d5e0da0adb22412dd090e52849be2ce03ac9c0e71ae90a3a051ab87dd8"
+      "address": "0x462414D6eA44c65D4F8b03f703333bb01cF08443",
+      "block": 12296211,
+      "gasUsed": "7704862",
+      "tx": "0x094471f1e694f2c0a51c42d6352c9b226e8728fc2629c965a29a157ec99eadd8"
     },
     "CandidateModule": {
-      "address": "0xB0A2aACd5B51C6881E7ECF6520e337afaf728674",
-      "block": 12274975,
-      "gasUsed": "2988442",
-      "tx": "0x7db730bcb394861fba015434eaee11b9c134e1c8ecdd0e80876545e2cad32bde"
+      "address": "0x417384CAE052F0568C433Ee1cdf53270923fb34f",
+      "block": 12296212,
+      "gasUsed": "3149235",
+      "tx": "0x0433acf6dd60101cce4efda521ea38d097515f788accd8d8ccdb5923a74de802"
     },
     "StatementModule": {
-      "address": "0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b",
-      "block": 12274976,
-      "gasUsed": "9319284",
-      "tx": "0x8c78552f3368ab4782451b3721d9a7b0a847aa75105eabae0eacaa36a4edbd09"
+      "address": "0x119843211FEEff3E75b5e4a0705f2a51975A13f5",
+      "block": 12296213,
+      "gasUsed": "9851234",
+      "tx": "0x88511ab7dc03e5c22250eb90323300441eb3f8bdce94dd4bcae4ec73bc2682fa"
     },
     "ViewModule": {
-      "address": "0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910",
-      "block": 12274977,
-      "gasUsed": "7885993",
-      "tx": "0x46644e58916266a0e3f79ff734fd3867e6d6b424ae9c2b9d35ddc7f6c0b305af"
+      "address": "0x2626191c69a293965177F3e9a3aFe0249FDe6afc",
+      "block": 12296214,
+      "gasUsed": "8306636",
+      "tx": "0xe5231b26522bd41d10b75fc60e73eddfba1a473a403f590328e61f0b369dae9c"
     },
     "AgentCoevolutionRegistry": {
-      "address": "0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF",
-      "block": 12274978,
-      "gasUsed": "2818817",
-      "tx": "0xed8441e9a72d32e213d03198732b86209483d54d12917b15e768ae3e07a0bb58",
-      "interfaceId": "0xeab0a16a",
-      "supportsInterface": true
+      "address": "0xE42794EdD1E30497f98d803fCb55Ae3CEc0726B1",
+      "block": 12296215,
+      "gasUsed": "2855923",
+      "tx": "0x7c06af24c5b20cbb41eba194fce22b89f555d476a190da94535f80f52f44b1bb",
+      "interfaceId": "0x60892142",
+      "supportsInterface": true,
+      "supportsERC165": true
     }
   },
   "actors": {
@@ -54,14 +56,14 @@
       "b0": "2",
       "c": "3",
       "fb": "1",
-      "response": "2",
+      "response": "4",
       "c2": "4",
-      "outcome": "3",
-      "review": "4",
+      "outcome": "5",
+      "review": "6",
       "selections": [
-        "5",
-        "6",
-        "7"
+        "9",
+        "10",
+        "11"
       ]
     },
     "S2": {
@@ -69,22 +71,22 @@
       "a0": "5",
       "b0": "6",
       "c": "7",
-      "fb": "9",
-      "response": "10",
+      "fb": "13",
+      "response": "16",
       "selections": [
-        "11",
-        "12",
-        "13"
+        "18",
+        "19",
+        "20"
       ]
     },
     "S3": {
       "sessionId": "3",
       "c": "8",
-      "pilotSelection": "15",
-      "productionConditional": "16",
+      "pilotSelection": "23",
+      "productionConditional": "24",
       "objectiveV2": "2",
-      "outcome": "18",
-      "productionSelected": "19"
+      "outcome": "26",
+      "productionSelected": "27"
     },
     "S4": {
       "sessionId": "4",
@@ -92,32 +94,59 @@
       "b0": "10",
       "a1": "11",
       "b1": "12",
-      "objectionOnB1": "21",
-      "selectA1": "22",
-      "setAsideB1": "23"
+      "objectionOnB1": "29",
+      "selectA1": "30",
+      "setAsideB1": "31"
     },
     "S5": {
       "sessionId": "5",
       "host": "0xf41Fa46CFBF4F7443b7A21040FDe0ee96b9F49B9",
-      "fact": "25",
+      "fact": "33",
       "importB1": "13",
       "importA1": "14",
       "d": "15"
     },
     "S6": {
       "sessionId": "6",
-      "commitDeadline": 1796463360,
-      "revealDeadline": 1796465160,
       "a0": "16",
       "b0": "17",
+      "c": "18",
+      "selectionC": "34",
+      "failure": "35",
+      "withdrawal": "36",
+      "relay": "37",
+      "suggestion": "38",
+      "response": "39",
+      "d": "19",
+      "success": "40",
+      "selectionD": "41"
+    },
+    "S7": {
+      "sessionId": "7",
+      "commitDeadline": 1796744868,
+      "revealDeadline": 1796745468,
+      "a0": "20",
+      "b0": "21",
       "commitments": {
-        "agentA": "0x2a2f817a0277686ef49d32a57709f450b0046d3fa95c51dc2bc6451435aa0327",
-        "agentB": "0xe32c991fd1cb6dabf6fa6b0f4761dbc9176ac85df4bb7da26e9b57d3c115c0ef"
+        "agentA": "0xed53042cd20cf7f1850962cf4db076c66cb80a4c065e56e2ae5855c6207148ae",
+        "agentB": "0x6ff1d2f2180addd187333403685c2ce9f37b081fbfec0571628376852105dafd"
       },
       "salts": {
-        "agentA": "0x659870cb88bbbf9b5f61ca89595dfa77ac63786d6d40162b54104d1a75fd9b64",
-        "agentB": "0x4bc05867312f7e5936c825ade5653decf2a27e9b4a4136791b4b35c4979874bb"
+        "agentA": "0xe69825ff2d81aa5d163d1879bfdf3406bf6861c2bc42877273bba591565d72bd",
+        "agentB": "0x61b5ceeb5f6c24123a2f834557345bf22a3788a0647b524a4d492f8376bde1c6"
       }
+    },
+    "S8": {
+      "sessionId": "8",
+      "x": "22",
+      "objection": "43",
+      "y": "24",
+      "review": "47"
+    },
+    "S9": {
+      "sessionId": "9",
+      "import": "23",
+      "objection": "45"
     }
   },
   "checks": {
@@ -164,28 +193,336 @@
       "expectedContentHash": "0xa6441b517e90dba5c0865241659cacf7ad6f9470d1e552173cec1241e9170112"
     },
     "case3_D_influences": [
-      "25",
-      "21"
+      "33",
+      "29"
     ],
     "case3_D_generation": "3",
     "case2_pilot": [
-      "15"
+      "23"
     ],
     "case2_production": [
       {
-        "selectionId": "16",
+        "selectionId": "24",
         "status": "CONDITIONAL",
         "objectiveVersion": "1",
         "conditionsHash": "0xe6036f790ed1630978f99ee8b978d645bfafe93dbe2cdd79f8fe53ed4b12a8b1"
       },
       {
-        "selectionId": "19",
+        "selectionId": "27",
         "status": "SELECTED",
         "objectiveVersion": "2",
         "conditionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
       }
     ],
+    "case4_C": {
+      "derivation": "RECOMBINATION",
+      "generation": "1",
+      "contentHash": "0x4b6beedba008b2f519d903521c037981620ac85ea6754ab4d51966c9a15b5875",
+      "noteHash": "0x01a8105b9c65e56b29f21fd75708a5ad873d9b663ba0543acf96d7e4eeacbacb",
+      "author": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+      "parents": [
+        {
+          "sessionId": "6",
+          "candidateId": "16",
+          "contentHash": "0xc4041e5c3fc34b2f799d0c926a91e42dcc185710b06e7740fb67c4a22710c14e"
+        },
+        {
+          "sessionId": "6",
+          "candidateId": "17",
+          "contentHash": "0xb69590dd63570bd2379fff37a0700d959c5d8b3df5077b109f6f9d7a344b1955"
+        }
+      ]
+    },
+    "case4_D": {
+      "derivation": "REVISION",
+      "generation": "2",
+      "contentHash": "0xc8c3e74d3935a10514dce7b71be3121907b1afb1ac43fdf069653ede19436328",
+      "noteHash": "0x2d04834a3eab4a2ed06d7f31e8f5072d897ebc0657b976ba0a02f6dda481315c",
+      "author": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+      "parents": [
+        {
+          "sessionId": "6",
+          "candidateId": "18",
+          "contentHash": "0x4b6beedba008b2f519d903521c037981620ac85ea6754ab4d51966c9a15b5875"
+        }
+      ],
+      "influences": [
+        "35",
+        "38"
+      ]
+    },
+    "case4_D_influences": [
+      {
+        "statementId": "35",
+        "kind": "OUTCOME",
+        "code": 2,
+        "filer": "0x42184b17DBF44445c3D958981d23a244514030a5",
+        "subject": "0x0000000000000000000000000000000000000000",
+        "candidateId": "18",
+        "targetStatementId": "34",
+        "claimHash": "0xce93d164163bddd9da48a1e8fcc250b7bff59da7a77ea33e2b6f03cbf9fff154",
+        "objectiveVersion": "1"
+      },
+      {
+        "statementId": "38",
+        "kind": "FEEDBACK",
+        "code": 3,
+        "filer": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+        "subject": "0x0000000000000000000000000000000000000000",
+        "candidateId": "18",
+        "targetStatementId": "0",
+        "claimHash": "0x6255b55bcb6fc947e24707209e4ab334e8ee91aad66c712dca26bd5c8d87fefd",
+        "objectiveVersion": "1"
+      }
+    ],
+    "case4_relay": {
+      "kind": "RELAY",
+      "code": 0,
+      "filer": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+      "subject": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+      "candidateId": "18",
+      "targetStatementId": "35",
+      "claimHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "objectiveVersion": "1"
+    },
+    "case4_success": {
+      "kind": "OUTCOME",
+      "code": 1,
+      "filer": "0x42184b17DBF44445c3D958981d23a244514030a5",
+      "subject": "0x0000000000000000000000000000000000000000",
+      "candidateId": "19",
+      "targetStatementId": "0",
+      "claimHash": "0x0e7b4dba8427d0a48f8c8b1131e991a538a423ed95ce3957a9ea03dd3ff39f58",
+      "objectiveVersion": "1"
+    },
+    "case4_pilot": [
+      {
+        "selectionId": "34",
+        "candidateId": "18",
+        "status": "SELECTED"
+      },
+      {
+        "selectionId": "36",
+        "candidateId": "18",
+        "status": "WITHDRAWN"
+      },
+      {
+        "selectionId": "41",
+        "candidateId": "19",
+        "status": "SELECTED"
+      }
+    ],
+    "case4_material": {
+      "noteD_matches": true,
+      "dContent_matches": true,
+      "newParts": [
+        {
+          "what": "Verified completion receipts: a step is recorded as finished only after its effect is checked, and the report and the recovery path read receipts instead of ticks.",
+          "origin": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+          "promptedBy": [
+            35,
+            38
+          ]
+        }
+      ]
+    },
+    "intake_S1_C2": {
+      "minIntake": "60",
+      "submittedAt": "1796743308",
+      "closedAt": "1796743380",
+      "closeStatement": "8",
+      "closeKind": "INTAKE",
+      "closeCode": 2,
+      "closedBy": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+      "closeMatchesEvent": true
+    },
+    "roundTrip": {
+      "isDescendant_X_Y": [
+        true,
+        true
+      ],
+      "objectionOnY_beforeReview": "OPEN",
+      "objectionOnY": "CLOSED",
+      "objectionFromS9OnY": "NOT_APPLICABLE",
+      "objectionOnImportInS9": "NOT_APPLICABLE",
+      "Y_beforeReview": {
+        "result": "UNSATISFIED",
+        "openObjections": "1"
+      },
+      "Y_afterReview": {
+        "result": "SATISFIED",
+        "openObjections": "0"
+      },
+      "X": {
+        "result": "UNSATISFIED",
+        "openObjections": "1"
+      }
+    },
     "blind_round": "1"
+  },
+  "case4": {
+    "kind": "protocol sample (material written in advance and replayed)",
+    "hashing": "keccak256-jcs",
+    "hashes": {
+      "charter": "0x0eb02c153fec108839b9beefc8035d41b26ff2a4e7d1997dc6c2e2ac7cd0a713",
+      "objective": "0x140fe850972f9116be24a88f1801ef3e0479e1052a95d64a6c0847e637f3d626",
+      "a0": "0xc4041e5c3fc34b2f799d0c926a91e42dcc185710b06e7740fb67c4a22710c14e",
+      "b0": "0xb69590dd63570bd2379fff37a0700d959c5d8b3df5077b109f6f9d7a344b1955",
+      "c": "0x4b6beedba008b2f519d903521c037981620ac85ea6754ab4d51966c9a15b5875",
+      "noteC": "0x01a8105b9c65e56b29f21fd75708a5ad873d9b663ba0543acf96d7e4eeacbacb",
+      "selectionC": "0xcab3ad1bdf5e6edead4d40c026e86caf534c5688468f9381e2b10569e380cece",
+      "outcomeC": "0xce93d164163bddd9da48a1e8fcc250b7bff59da7a77ea33e2b6f03cbf9fff154",
+      "suggestion": "0x6255b55bcb6fc947e24707209e4ab334e8ee91aad66c712dca26bd5c8d87fefd",
+      "d": "0xc8c3e74d3935a10514dce7b71be3121907b1afb1ac43fdf069653ede19436328",
+      "noteD": "0x2d04834a3eab4a2ed06d7f31e8f5072d897ebc0657b976ba0a02f6dda481315c",
+      "outcomeD": "0x0e7b4dba8427d0a48f8c8b1131e991a538a423ed95ce3957a9ea03dd3ff39f58",
+      "selectionD": "0x269b48edf1b6fccb084313f1f87b142ebdbfee20aff889dca0ba197d44565e73"
+    },
+    "material": {
+      "charter": {
+        "type": "coevolution/charter/v1",
+        "question": "Write the setup manual for a new node so that an operator who has never seen it can complete the setup unaided, including after a power loss.",
+        "participants": [
+          {
+            "address": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+            "roles": [
+              "HOST",
+              "PROPOSE",
+              "REVIEW",
+              "SELECT",
+              "INTAKE",
+              "OBJECTIVE",
+              "RELAY"
+            ],
+            "label": "host"
+          },
+          {
+            "address": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+            "roles": [
+              "PROPOSE"
+            ],
+            "label": "agentA"
+          },
+          {
+            "address": "0x633aCc281fd5BAd3b8ac557cB126CCa2305f2A74",
+            "roles": [
+              "PROPOSE"
+            ],
+            "label": "agentB"
+          },
+          {
+            "address": "0xB54603b7471cD1883576A4259b3F858E5550f764",
+            "roles": [
+              "REVIEW",
+              "SELECT"
+            ],
+            "label": "reviewer"
+          }
+        ],
+        "interactionProfile": "two-agent-host-relayed",
+        "hashing": "keccak256-jcs",
+        "materialAccess": "Published in full in examples/case-4-failure-to-new-element/material/ of the reference repository. Protocol sample: the material is written in advance and replayed.",
+        "acceptanceRules": [
+          "A version is adopted for the pilot only after an OUTCOME SUCCESS under the objective version in force."
+        ]
+      },
+      "objective": {
+        "type": "coevolution/objective/v1",
+        "goal": "A node setup manual that a first-time operator completes unaided.",
+        "constraints": [
+          "Eight setup steps, run in order.",
+          "The manual includes the operator's progress report."
+        ],
+        "evaluationBasis": "On a fresh machine, cut the power at the end of step 7, while the step writes the node configuration, and resume with the manual. The run passes if the operator completes the setup and the progress report never shows a step as finished whose effect is missing."
+      },
+      "a0": {
+        "type": "coevolution/candidate/v1",
+        "title": "A0: setup manual with a recovery procedure",
+        "mediaType": "text/markdown",
+        "body": "# Node setup (A0)\n\nSteps 1-8 as listed, run in order.\n\n## Recovery\n\nAfter any interruption, restart the machine, find the last step marked in progress in the progress report, and run that step again from its beginning.\n"
+      },
+      "b0": {
+        "type": "coevolution/candidate/v1",
+        "title": "B0: setup manual with a per-step acceptance checklist",
+        "mediaType": "text/markdown",
+        "body": "# Node setup (B0)\n\nSteps 1-8 as listed, run in order.\n\n## Checklist\n\nAfter each step, the operator ticks the step's box in the progress report. The setup is complete when all eight boxes are ticked.\n"
+      },
+      "c": {
+        "type": "coevolution/candidate/v1",
+        "title": "C: recovery procedure plus checklist",
+        "mediaType": "text/markdown",
+        "body": "# Node setup (C)\n\nSteps 1-8 as listed, run in order.\n\n## Checklist\n\nAfter each step, the operator ticks the step's box in the progress report.\n\n## Recovery\n\nAfter any interruption, restart the machine and resume from the first step whose box is not ticked.\n"
+      },
+      "noteC": {
+        "type": "coevolution/derivation-note/v1",
+        "parts": [
+          {
+            "from": "6:16",
+            "what": "Recovery after an interruption: restart and resume from a recorded position.",
+            "why": "B0 has no recovery path."
+          },
+          {
+            "from": "6:17",
+            "what": "Per-step checklist in the progress report, used as the recorded position.",
+            "why": "A0 has no per-step record."
+          }
+        ]
+      },
+      "selectionC": {
+        "type": "coevolution/selection/v1",
+        "criteria": "Send to a pilot run under objective version 1."
+      },
+      "outcomeC": {
+        "type": "coevolution/outcome/v1",
+        "summary": "FAILURE. The screen showed step 7 as done and the operator ticked it; the power was cut while the node configuration was still being written. After the restart the manual resumed at step 8 and the progress report showed all eight steps as finished, but the configuration written by step 7 was missing.",
+        "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+      },
+      "suggestion": {
+        "type": "coevolution/feedback/v1",
+        "claim": "A tick records what the operator saw on the screen, not that the step took effect, and neither parent checks a step's effect before recording it as finished.",
+        "locus": "Checklist and Recovery",
+        "proposedResolution": "After each step, check its effect and only then write a completion receipt (step number, digest of the step's output, time). The progress report and the recovery procedure read receipts, never ticks; recovery resumes from the first step without a receipt."
+      },
+      "d": {
+        "type": "coevolution/candidate/v1",
+        "title": "D: C plus verified completion receipts",
+        "mediaType": "text/markdown",
+        "body": "# Node setup (D)\n\nSteps 1-8 as listed, run in order.\n\n## Completion receipts\n\nAfter each step, run the check listed for that step. Only when the check passes, write a receipt: step number, digest of the step's output, time.\n\n## Progress report\n\nThe report shows a step as finished only if it has a receipt.\n\n## Recovery\n\nAfter any interruption, restart the machine and resume from the first step without a receipt.\n"
+      },
+      "noteD": {
+        "type": "coevolution/derivation-note/v1",
+        "parts": [
+          {
+            "from": "6:18",
+            "what": "Step order and the recovery path (A0's part, through C); the per-step progress report (B0's part, through C).",
+            "why": "Both are still needed."
+          },
+          {
+            "from": "new",
+            "what": "Verified completion receipts: a step is recorded as finished only after its effect is checked, and the report and the recovery path read receipts instead of ticks.",
+            "why": "No parent checks a step's effect before recording it; the pilot failure showed a step recorded as finished whose effect was lost.",
+            "origin": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+            "promptedBy": [
+              35,
+              38
+            ]
+          }
+        ],
+        "answers": [
+          35,
+          38
+        ]
+      },
+      "outcomeD": {
+        "type": "coevolution/outcome/v1",
+        "summary": "SUCCESS. The power was cut at the same point. Step 7's check had not run, so step 7 had no receipt; after the restart the manual resumed at step 7, which completed, passed its check and received a receipt, then step 8. The progress report matched the receipts throughout.",
+        "environment": "Fresh machine; power cut at the end of step 7, while the node configuration is written; resume with the manual."
+      },
+      "selectionD": {
+        "type": "coevolution/selection/v1",
+        "criteria": "Adopt for the pilot: OUTCOME SUCCESS under objective version 1."
+      }
+    }
   },
   "sourcify": {
     "SessionModule": {
@@ -209,30 +546,32 @@
       "runtime": "exact_match"
     }
   },
-  "deployerBalanceAfter": "0.487542140954064537",
+  "deployerBalanceAfter": "0.486992354607082633",
   "blockRange": [
-    12274967,
-    12275178
+    12296211,
+    12296376
   ],
-  "transactionCount": 100,
-  "gasUsedTotal": "80301853",
+  "transactionCount": 123,
+  "gasUsedTotal": "105682638",
   "execution": {
     "source": {
       "repository": "github.com/garyyang-finchip/agent-coevolution",
-      "commit": "73e79888f6dcaf3e7ed9bca24fc5607d40af9253",
+      "commit": "23710cad01665bfc4112cd657af5c3207785bd51",
       "sha256": {
-        "scripts/evidence-core.mjs": "67550348314b7cabf673afc0d1c14f1e45bfd1a3802aac990d14574b2d349527",
-        "deployments/build/client-abi.json": "86fd26fdafbeeef5e47cb4d97bf37352ddeeb0cecf3376e830fe1b1aa6c05026",
-        "deployments/build/SessionModule.json": "4647caacf951ba2b29b1d2226bb71f9b31a111669f70d0ca1444eb63a5bdfd61",
-        "deployments/build/CandidateModule.json": "6443ecd1e750be15ecf776f188d58e8b02b05bcc1419980f6f6d212479cd3f8e",
-        "deployments/build/StatementModule.json": "1f96829b5441b718e37c4ea0218b51d2a2bc777475898b1ec95b1dcc932b657e",
-        "deployments/build/ViewModule.json": "e4a06bb03d88c637e1dfb4bd752bedae2e5b420fdbf8fd1a648de2d91da2deb4",
-        "deployments/build/AgentCoevolutionRegistry.json": "7163013e3a807f5c222fcd097aa710a95a4fc546c1f4bdc985d19423df2d77ba"
+        "scripts/evidence-core.mjs": "fa6020212d4610cdbbba7d757e55d1a5bbf7ed11c81298e8b7737ee35b629848",
+        "deployments/build/client-abi.json": "e7a2567b113400dc653086d40edc7318a2062c50f4d857ea77878d3aa91fcdd5",
+        "deployments/build/SessionModule.json": "14b4e2a0ef94b8df4d35940aa64a19a0668a5294922537d470b28dca4b253ebb",
+        "deployments/build/CandidateModule.json": "3cfb20ef12acedd6d23a2cbc1148a86c7ce41b5deef5661be6b0f9b17d2e994e",
+        "deployments/build/StatementModule.json": "e5b50daabdb148d9ed574092e2c53c0219c71103e8edf77942f9f523101e35c6",
+        "deployments/build/ViewModule.json": "5ba823941052499be4236a51d4852faf475ff05e19ad77f5086101173b055221",
+        "deployments/build/AgentCoevolutionRegistry.json": "b42935a5916eb68ba1ccac696b7ef49d4100563c46e11c3fd6240fcd03f90f23",
+        "deployments/build/standard-json-input.json": "10e1ff741f0e3715a2bbae45baadde84d69e672b080f36435ddf0ce82a3de2d6",
+        "examples/case-4-failure-to-new-element/material-template.json": "34d2abc3ea0f842858ecdf3a0dde2ceb37b726440ea0358db09165eff8d6c62e"
       }
     },
-    "method": "scripts/evidence-core.mjs at the pinned commit ran in a browser page against a public Sepolia endpoint. No private key was present in the page: every transaction was signed beforehand by running the same core on a local node with chain id 11155111, fixed fees and generous gas limits, and the page attached those signatures to the transactions it built, checking that each signature recovers the expected sender.",
-    "interruption": "At transaction 80 the endpoint answered a gas estimate from a node one block behind, which did not yet see candidate 12 (mined in the previous block); the estimate reverted with AC_UnknownCandidate and the core stopped before sending. Nothing was broadcast for that step.",
-    "completion": "Transactions 80-100 were broadcast as signed raw transactions in the planned order, each after the previous receipt and one further block. Transaction 90 (the blind session's openSession) was re-signed with commit and reveal deadlines taken from the chain clock; the commitments (96, 97) were mined before the commit deadline and the reveals (98, 99) after it.",
-    "fix": "scripts/evidence-core.mjs now retries a rejected gas estimate after the next block (resetting the signer's nonce counter) and waits two blocks before the reader checks."
-  }
+    "method": "Every transaction was produced by scripts/evidence-core.mjs at the pinned commit, run against a local node with chain id 11155111 whose accounts held the deployer's and actors' live Sepolia nonces and balances, so that contract addresses and identifiers equal the live ones. The core signed each transaction with fixed fees (max fee 0.05 gwei, priority fee 0.01 gwei) and gas limits well above its estimates. A browser page then broadcast the signed transactions to a public Sepolia endpoint in the planned order, each after the previous receipt, simulating each one first and waiting while it would revert (a minimum intake period not yet over, the commit deadline not yet passed, or a node behind the endpoint). No private key was present in the page.",
+    "liveClock": "Transaction 101, the blind session's openSession, was re-signed when the broadcast reached it, with commit and reveal deadlines taken from the chain clock; every other transaction is byte-identical to the plan. The reader results before the review in session 8 were read when the broadcast reached that review.",
+    "comparison": "Every reader result equals the planned one, except the submission and close times of S1 C2's intake, which come from the chain clock."
+  },
+  "feesTotal": "0.001079028073709349"
 }

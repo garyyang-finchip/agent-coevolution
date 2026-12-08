@@ -1,0 +1,238 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0xF54d2f9Ee892204e98b1b11A7843aF34a22323fc",
+  "startedAt": "2026-12-05T08:51:00.000Z",
+  "finishedAt": "2026-12-05T09:37:12.000Z",
+  "contracts": {
+    "SessionModule": {
+      "address": "0xb824d94cbE05AFba1ba4571370f99653F5EBa3e4",
+      "block": 12274974,
+      "gasUsed": "7496106",
+      "tx": "0x19a070d5e0da0adb22412dd090e52849be2ce03ac9c0e71ae90a3a051ab87dd8"
+    },
+    "CandidateModule": {
+      "address": "0xB0A2aACd5B51C6881E7ECF6520e337afaf728674",
+      "block": 12274975,
+      "gasUsed": "2988442",
+      "tx": "0x7db730bcb394861fba015434eaee11b9c134e1c8ecdd0e80876545e2cad32bde"
+    },
+    "StatementModule": {
+      "address": "0x7b5E7A2041b04cEf19f005FCb4a59D81beEf498b",
+      "block": 12274976,
+      "gasUsed": "9319284",
+      "tx": "0x8c78552f3368ab4782451b3721d9a7b0a847aa75105eabae0eacaa36a4edbd09"
+    },
+    "ViewModule": {
+      "address": "0xd7AC2bcD6E2f0bA653604eab5Ee98C2ca289B910",
+      "block": 12274977,
+      "gasUsed": "7885993",
+      "tx": "0x46644e58916266a0e3f79ff734fd3867e6d6b424ae9c2b9d35ddc7f6c0b305af"
+    },
+    "AgentCoevolutionRegistry": {
+      "address": "0x616AfB07a28Ff29923d25Ddc07F9621B98be4DDF",
+      "block": 12274978,
+      "gasUsed": "2818817",
+      "tx": "0xed8441e9a72d32e213d03198732b86209483d54d12917b15e768ae3e07a0bb58",
+      "interfaceId": "0xeab0a16a",
+      "supportsInterface": true
+    }
+  },
+  "actors": {
+    "agentA": "0x3E1f69c00802F4eB4E8ab6b81DaF3a3010328c9A",
+    "agentB": "0x633aCc281fd5BAd3b8ac557cB126CCa2305f2A74",
+    "reviewer": "0xB54603b7471cD1883576A4259b3F858E5550f764",
+    "selector2": "0xf41Fa46CFBF4F7443b7A21040FDe0ee96b9F49B9",
+    "selector3": "0xCab612752CeE9AA3A7685CDfF6fbaad383a2be7E",
+    "intake": "0x0F1da54c05e51ec107197048160b93D072eF9Fde",
+    "agentE": "0x42184b17DBF44445c3D958981d23a244514030a5"
+  },
+  "sessions": {
+    "S1": {
+      "sessionId": "1",
+      "a0": "1",
+      "b0": "2",
+      "c": "3",
+      "fb": "1",
+      "response": "2",
+      "c2": "4",
+      "outcome": "3",
+      "review": "4",
+      "selections": [
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    "S2": {
+      "sessionId": "2",
+      "a0": "5",
+      "b0": "6",
+      "c": "7",
+      "fb": "9",
+      "response": "10",
+      "selections": [
+        "11",
+        "12",
+        "13"
+      ]
+    },
+    "S3": {
+      "sessionId": "3",
+      "c": "8",
+      "pilotSelection": "15",
+      "productionConditional": "16",
+      "objectiveV2": "2",
+      "outcome": "18",
+      "productionSelected": "19"
+    },
+    "S4": {
+      "sessionId": "4",
+      "a0": "9",
+      "b0": "10",
+      "a1": "11",
+      "b1": "12",
+      "objectionOnB1": "21",
+      "selectA1": "22",
+      "setAsideB1": "23"
+    },
+    "S5": {
+      "sessionId": "5",
+      "host": "0xf41Fa46CFBF4F7443b7A21040FDe0ee96b9F49B9",
+      "fact": "25",
+      "importB1": "13",
+      "importA1": "14",
+      "d": "15"
+    },
+    "S6": {
+      "sessionId": "6",
+      "commitDeadline": 1796463360,
+      "revealDeadline": 1796465160,
+      "a0": "16",
+      "b0": "17",
+      "commitments": {
+        "agentA": "0x2a2f817a0277686ef49d32a57709f450b0046d3fa95c51dc2bc6451435aa0327",
+        "agentB": "0xe32c991fd1cb6dabf6fa6b0f4761dbc9176ac85df4bb7da26e9b57d3c115c0ef"
+      },
+      "salts": {
+        "agentA": "0x659870cb88bbbf9b5f61ca89595dfa77ac63786d6d40162b54104d1a75fd9b64",
+        "agentB": "0x4bc05867312f7e5936c825ade5653decf2a27e9b4a4136791b4b35c4979874bb"
+      }
+    }
+  },
+  "checks": {
+    "case1_group1_C2": {
+      "candidateId": "4",
+      "result": "SATISFIED",
+      "openObjections": "0"
+    },
+    "case1_group1_C": {
+      "candidateId": "3",
+      "result": "UNSATISFIED",
+      "openObjections": "1"
+    },
+    "case1_group2_C": {
+      "candidateId": "7",
+      "result": "UNSATISFIED",
+      "openObjections": "1"
+    },
+    "case3_D": {
+      "candidateId": "15",
+      "result": "UNDETERMINABLE",
+      "openObjections": "0"
+    },
+    "case1_group1_objectionOnC2": "CLOSED",
+    "case1_group2_objectionOnC": "OPEN",
+    "case3_objectionOnD": "NOT_APPLICABLE",
+    "case3_objectionOnB1": "OPEN",
+    "case3_D_parents": [
+      {
+        "sessionId": "5",
+        "candidateId": "13",
+        "contentHash": "0x122a997a7cf59c12338595fce08e0e3f5fce6513a7f263b9fb0a59d9ba0f3d4d"
+      },
+      {
+        "sessionId": "5",
+        "candidateId": "14",
+        "contentHash": "0x563989e687035a7266c3083e8649acd052c321579d3e5a7b12d344812bef8467"
+      }
+    ],
+    "case3_importB1_origin": {
+      "sessionId": "4",
+      "candidateId": "12",
+      "contentHash": "0xa6441b517e90dba5c0865241659cacf7ad6f9470d1e552173cec1241e9170112",
+      "expectedContentHash": "0xa6441b517e90dba5c0865241659cacf7ad6f9470d1e552173cec1241e9170112"
+    },
+    "case3_D_influences": [
+      "25",
+      "21"
+    ],
+    "case3_D_generation": "3",
+    "case2_pilot": [
+      "15"
+    ],
+    "case2_production": [
+      {
+        "selectionId": "16",
+        "status": "CONDITIONAL",
+        "objectiveVersion": "1",
+        "conditionsHash": "0xe6036f790ed1630978f99ee8b978d645bfafe93dbe2cdd79f8fe53ed4b12a8b1"
+      },
+      {
+        "selectionId": "19",
+        "status": "SELECTED",
+        "objectiveVersion": "2",
+        "conditionsHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "blind_round": "1"
+  },
+  "sourcify": {
+    "SessionModule": {
+      "creation": "exact_match",
+      "runtime": "exact_match"
+    },
+    "CandidateModule": {
+      "creation": "exact_match",
+      "runtime": "exact_match"
+    },
+    "StatementModule": {
+      "creation": "exact_match",
+      "runtime": "exact_match"
+    },
+    "ViewModule": {
+      "creation": "exact_match",
+      "runtime": "exact_match"
+    },
+    "AgentCoevolutionRegistry": {
+      "creation": "exact_match",
+      "runtime": "exact_match"
+    }
+  },
+  "deployerBalanceAfter": "0.487542140954064537",
+  "blockRange": [
+    12274967,
+    12275178
+  ],
+  "transactionCount": 100,
+  "gasUsedTotal": "80301853",
+  "execution": {
+    "source": {
+      "repository": "github.com/garyyang-finchip/agent-coevolution",
+      "commit": "73e79888f6dcaf3e7ed9bca24fc5607d40af9253",
+      "sha256": {
+        "scripts/evidence-core.mjs": "67550348314b7cabf673afc0d1c14f1e45bfd1a3802aac990d14574b2d349527",
+        "deployments/build/client-abi.json": "86fd26fdafbeeef5e47cb4d97bf37352ddeeb0cecf3376e830fe1b1aa6c05026",
+        "deployments/build/SessionModule.json": "4647caacf951ba2b29b1d2226bb71f9b31a111669f70d0ca1444eb63a5bdfd61",
+        "deployments/build/CandidateModule.json": "6443ecd1e750be15ecf776f188d58e8b02b05bcc1419980f6f6d212479cd3f8e",
+        "deployments/build/StatementModule.json": "1f96829b5441b718e37c4ea0218b51d2a2bc777475898b1ec95b1dcc932b657e",
+        "deployments/build/ViewModule.json": "e4a06bb03d88c637e1dfb4bd752bedae2e5b420fdbf8fd1a648de2d91da2deb4",
+        "deployments/build/AgentCoevolutionRegistry.json": "7163013e3a807f5c222fcd097aa710a95a4fc546c1f4bdc985d19423df2d77ba"
+      }
+    },
+    "method": "scripts/evidence-core.mjs at the pinned commit ran in a browser page against a public Sepolia endpoint. No private key was present in the page: every transaction was signed beforehand by running the same core on a local node with chain id 11155111, fixed fees and generous gas limits, and the page attached those signatures to the transactions it built, checking that each signature recovers the expected sender.",
+    "interruption": "At transaction 80 the endpoint answered a gas estimate from a node one block behind, which did not yet see candidate 12 (mined in the previous block); the estimate reverted with AC_UnknownCandidate and the core stopped before sending. Nothing was broadcast for that step.",
+    "completion": "Transactions 80-100 were broadcast as signed raw transactions in the planned order, each after the previous receipt and one further block. Transaction 90 (the blind session's openSession) was re-signed with commit and reveal deadlines taken from the chain clock; the commitments (96, 97) were mined before the commit deadline and the reveals (98, 99) after it.",
+    "fix": "scripts/evidence-core.mjs now retries a rejected gas estimate after the next block (resetting the signer's nonce counter) and waits two blocks before the reader checks."
+  }
+}

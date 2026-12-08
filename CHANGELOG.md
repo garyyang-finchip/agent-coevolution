@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 (2026-12-08)
+
+Repository only; the proposal text, `assets/erc-8537/` and the contracts are unchanged from 0.3.0.
+
+- Sepolia evidence for revision 0.3.0. The router and the four modules are deployed (router `0xE42794EdD1E30497f98d803fCb55Ae3CEc0726B1`) and verified on Sourcify with exact matches. The four acceptance cases, a blind first round and an objection's round trip through another session were replayed in 123 transactions (blocks 12296211 to 12296376, all successful), and every reader result matches the tests: the returning version reads OPEN for its ancestor's objection and UNSATISFIED (1) until reviewed, and S1 C2's intake was open 72 s with a 60 s minimum and closed by an INTAKE CLOSE statement. Updated: `deployments/sepolia.json`, `deployments/sepolia.transactions.json`, `docs/sepolia-evidence.md`, README address table.
+- The records of the 0.1.3 run are kept as `deployments/sepolia-v0.1.3.json` and `deployments/sepolia-v0.1.3.transactions.json`.
+- `docs/sepolia-runbook.md`: keyless runs from a plan whose local accounts mirror the live nonces and balances, broadcast as raw transactions with a simulation before each. `docs/filing-steps.md`: evidence status. `docs/magicians-post.md`: the evidence paragraph of the 0.3.0 reply.
+
 ## 0.3.0 (2026-12-08)
 
 Revision after review by Zealynx on Ethereum Magicians (topic 30619, reply 3), which reproduced two problems against 0.2.0.

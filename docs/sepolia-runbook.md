@@ -63,7 +63,9 @@ For case 4, `tools/case4-path.mjs` reads the path back from the chain as a party
 
 ## Keyless browser runs
 
-The run of 2026-12-05 kept the key out of the browser page: the same core was first run against a local node started with chain id 11155111, fixed fees (max fee 0.05 gwei, priority fee 0.01 gwei) and gas limits well above the live estimates, and every signed transaction was kept; the page then built the same transactions, attached the kept signatures and checked that each recovered the expected sender before sending. Transaction signatures are deterministic, so this works as long as the transactions are identical. A step whose content depends on the live clock (the blind session's deadlines) is re-signed against the chain time before it is sent. `docs/sepolia-evidence.md` describes that run.
+The key never needs to enter a browser page. The runs of 2026-12-05 (0.1.3) and 2026-12-08 (0.3.0) both signed every transaction beforehand by running the same core against a local node started with chain id 11155111, fixed fees (max fee 0.05 gwei, priority fee 0.01 gwei) and gas limits well above the live estimates. Transaction signatures are deterministic, so a page that rebuilds an identical transaction can attach the kept signature.
+
+The 0.3.0 run went one step further: before planning, the local node was given the deployer's and the actors' live Sepolia nonces and balances, so that contract addresses and every identifier equal the live ones, and the page broadcast the signed raw transactions in order instead of rebuilding them. Before each transaction the page simulates it with `eth_call` and waits while it would revert: a minimum intake period not yet over, a commit deadline not yet passed, or a node behind a load-balanced endpoint that does not yet see the previous transaction. The one transaction whose content depends on the live clock, the blind session's `openSession` with its deadlines, is re-signed when the broadcast reaches it. `docs/sepolia-evidence.md` describes both runs.
 
 ## After the run
 

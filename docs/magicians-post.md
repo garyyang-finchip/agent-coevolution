@@ -87,7 +87,7 @@ In the PR (ethereum/ERCs#2307) and the repository:
 
 # Revision 0.3.0 (reply to Zealynx, reply 3 in topic 30619)
 
-Posted as a reply to reply 3; the Sepolia evidence for this revision is added to this same post by editing it.
+Posted as a reply to reply 3, with the edit of 2026-12-08 that adds the Sepolia evidence for this revision.
 
 ---
 
@@ -97,7 +97,9 @@ Both reproduced against 7b35de0 and fixed, in ethereum/ERCs#2307 and the reposit
 
 1. **Objection scope across sessions.** The text gives an objection every same-session descendant through in-registry parents without restricting the path between them; the reference implementation restricted the path, which was the bug. `_isDescendant` now walks every in-registry edge, and `reviewClosureCheck` walks the same edges and counts only the objections, and the intake, of candidates in the queried session, so another group's objections never leak in. After S -> S2 -> S, `objectionStatus(D, F)` = OPEN and `reviewClosureCheck(D)` = UNSATISFIED (1) until F is reviewed on D. A carry still needs a direct same-session parent, so the returning version needs its own CLOSED review. The Specification now states that the path may pass through other sessions; regression tests cover the import round trip with the same `contentHash` and the RECOMBINATION variant.
 2. **Intake.** `SessionConfig.minIntake`: `closeIntake` reverts with `AC_IntakeTooEarly(earliest)` before `submittedAt + minIntake`, so a material objection filed in that period cannot be front-run, and the minimum is readable from `sessionOf`. The close is filed as an INTAKE statement with code CLOSE, `IntakeClosed` names the caller and the statement, and `intakeClosedAt(candidateId)` returns when, and by which statement, intake closed (or the end of the window). A new security paragraph notes that after the minimum a close can still be ordered ahead of a pending objection, so consumers should require a minimum they consider adequate and check the close.
-3. Interface id `0x60892142` (was `0xeab0a16a`); 56 tests; vectors 0.3.0. The Sepolia deployment is redone with this revision, with the round trip as an on-chain case; the evidence will be added to this post.
+3. Interface id `0x60892142` (was `0xeab0a16a`); 56 tests; vectors 0.3.0. The Sepolia deployment is redone with this revision, with the round trip as an on-chain case (below).
+
+**Sepolia (2026-12-08).** Router `0xE42794EdD1E30497f98d803fCb55Ae3CEc0726B1` (interface id `0x60892142`) over four modules, all five contracts verified on Sourcify (exact match). The evidence script replayed the four acceptance cases, a blind first round and the reported round trip in 123 transactions (blocks 12296211 to 12296376, all successful). Read by an account with no role: Y, imported from S8 into S9 and back into S8 with X's content hash, reads OPEN for X's objection F, and `reviewClosureCheck(Y)` = UNSATISFIED (1) until F is reviewed on Y, then SATISFIED, while X stays UNSATISFIED (1); an objection raised in S9 reads NOT_APPLICABLE on Y. S1 C2's intake was open 72 s against a 60 s `minIntake` and was closed by an INTAKE CLOSE statement that both `intakeClosedAt` and `IntakeClosed` name. Every other reader result matches the tests. Addresses, transactions and reader results: https://github.com/garyyang-finchip/agent-coevolution/blob/main/docs/sepolia-evidence.md
 
 Thanks to @Zealynx for both reports, which are acknowledged in the repository.
 
